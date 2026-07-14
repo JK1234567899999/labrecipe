@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import importlib.metadata
+import importlib.util
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
@@ -13,7 +15,7 @@ from .diagnostics import Diagnostic, DiagnosticSeverity
 from .errors import RecipeValidationError, UnknownOperationError
 from .hashing import canonical_json, hash_bytes
 from .recipe.canonical import ProviderFact, RecipeDocument, ResolvedEvidence, resolve_evidence
-from .recipe.models import JsonValue, Recipe
+from .recipe.models import JsonValue, Recipe, XlsxSourceSpec
 from .registry import (
     AnalysisDescriptor,
     ColumnSchema,
@@ -132,6 +134,34 @@ def _resolve_operation(
         )
         raise UnknownOperationError(diagnostics=[diagnostic])
     return entry
+
+
+def _xlsx_provider_facts(recipe: Recipe) -> tuple[ProviderFact, ...]:
+    if not isinstance(recipe.source, XlsxSourceSpec):
+        return ()
+    facts: list[ProviderFact] = []
+    for provider in ("openpyxl", "defusedxml"):
+        if importlib.util.find_spec(provider) is None:
+            diagnostic = _diagnostic(
+                code="SOURCE_PROVIDER_UNAVAILABLE",
+                message=f"Provider {provider!r} for xlsx sources is not installed.",
+                location="source.engine",
+                details={"format": "xlsx", "provider": provider, "extra": "excel"},
+                hint="Install the provider with `pip install labrecipe[excel]`.",
+            )
+            raise RecipeValidationError(diagnostics=[diagnostic])
+        facts.append(
+            ProviderFact(
+                operation_id=f"source:{provider}",
+                category="source",
+                name="xlsx",
+                provider=provider,
+                version=importlib.metadata.version(provider),
+                api=None,
+                optional_extra="excel",
+            )
+        )
+    return tuple(facts)
 
 
 def _require_columns(
@@ -298,6 +328,7 @@ def plan_recipe(
         serialized_recipe = canonical_json(recipe)
         recipe_hash = hash_bytes(serialized_recipe.encode("utf-8"))
     registry = registry if registry is not None else default_registry()
+    source_providers = _xlsx_provider_facts(recipe)
 
     stages = ["raw"]
     raw_schema = tuple(
@@ -543,7 +574,7 @@ def plan_recipe(
         )
 
     operations = tuple(planned)
-    providers = tuple(
+    providers = source_providers + tuple(
         ProviderFact(
             operation_id=operation.id,
             category=operation.category.value,

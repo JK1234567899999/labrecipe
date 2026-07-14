@@ -9,13 +9,14 @@ from typing import Any, Literal
 
 import pandas as pd
 
+from ..diagnostics import Diagnostic
 from ..recipe.models import ColumnRole
 
 
 @dataclass(frozen=True, slots=True)
 class SourceFacts:
     logical_name: str
-    format: Literal["csv", "tsv"]
+    format: Literal["csv", "tsv", "xlsx"]
     sha256: str
     byte_size: int
 
@@ -30,9 +31,9 @@ class SourceFacts:
 
 @dataclass(frozen=True, slots=True)
 class ParserFacts:
-    format: Literal["csv", "tsv"]
-    encoding: str
-    delimiter: str
+    format: Literal["csv", "tsv", "xlsx"]
+    encoding: str | None
+    delimiter: str | None
     header: int
     decimal: str
     thousands: str | None
@@ -41,14 +42,29 @@ class ParserFacts:
     quoting: int
     date_policy: Literal["none", "iso8601"]
     date_columns: tuple[str, ...]
-    engine: Literal["python", "c"]
+    engine: Literal["python", "c", "openpyxl"]
     dtypes: Mapping[str, str] = field(default_factory=dict)
+    sheet: str | None = None
+    cell_range: str | None = None
+    header_row: int | None = None
+    formula_policy: Literal["error", "cached_value"] | None = None
+    merged_cell_policy: Literal["error", "blank"] | None = None
+    openpyxl_version: str | None = None
+    defusedxml_version: str | None = None
+    workbook_rows: int | None = None
+    workbook_columns: int | None = None
+    selected_rows: int | None = None
+    selected_columns: int | None = None
+    selected_cells: int | None = None
+    limits: Mapping[str, int] = field(default_factory=dict)
+    findings: tuple[Diagnostic, ...] = ()
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "dtypes", MappingProxyType(dict(self.dtypes)))
+        object.__setattr__(self, "limits", MappingProxyType(dict(self.limits)))
 
     def as_record(self) -> dict[str, Any]:
-        return {
+        record: dict[str, Any] = {
             "format": self.format,
             "encoding": self.encoding,
             "delimiter": self.delimiter,
@@ -63,6 +79,26 @@ class ParserFacts:
             "engine": self.engine,
             "dtypes": dict(self.dtypes),
         }
+        if self.format == "xlsx":
+            record.update(
+                {
+                    "sheet": self.sheet,
+                    "range": self.cell_range,
+                    "header_row": self.header_row,
+                    "formula_policy": self.formula_policy,
+                    "merged_cell_policy": self.merged_cell_policy,
+                    "openpyxl_version": self.openpyxl_version,
+                    "defusedxml_version": self.defusedxml_version,
+                    "workbook_rows": self.workbook_rows,
+                    "workbook_columns": self.workbook_columns,
+                    "selected_rows": self.selected_rows,
+                    "selected_columns": self.selected_columns,
+                    "selected_cells": self.selected_cells,
+                    "limits": dict(self.limits),
+                    "findings": [finding.as_record() for finding in self.findings],
+                }
+            )
+        return record
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,13 +116,20 @@ class SourceLocation:
     logical_record: int
     physical_start_line: int
     physical_end_line: int
+    physical_start_cell: str | None = None
+    physical_end_cell: str | None = None
 
     def as_record(self) -> dict[str, int]:
-        return {
+        record: dict[str, int | str] = {
             "logical_record": self.logical_record,
             "physical_start_line": self.physical_start_line,
             "physical_end_line": self.physical_end_line,
         }
+        if self.physical_start_cell is not None:
+            record["physical_start_cell"] = self.physical_start_cell
+        if self.physical_end_cell is not None:
+            record["physical_end_cell"] = self.physical_end_cell
+        return record
 
 
 @dataclass(frozen=True, slots=True, init=False)

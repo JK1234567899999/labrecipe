@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import math
+import re
 from collections.abc import Mapping
 from enum import StrEnum
 from pathlib import PurePosixPath
 from types import MappingProxyType
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import (
     BaseModel,
@@ -125,6 +126,105 @@ class SourceConfig(FrozenModel):
         return PurePosixPath(*parts).as_posix()
 
 
+XLSX_MAX_COMPRESSED_BYTES = 67_108_864
+XLSX_MAX_ZIP_MEMBERS = 10_000
+XLSX_MAX_UNCOMPRESSED_BYTES = 536_870_912
+XLSX_MAX_SHEETS = 128
+XLSX_MAX_ROWS = 200_000
+XLSX_MAX_COLUMNS = 2_048
+XLSX_MAX_CELLS = 2_000_000
+_CLOSED_A1_RANGE = re.compile(r"^([A-Za-z]+)([1-9][0-9]*):([A-Za-z]+)([1-9][0-9]*)$")
+
+
+def _column_number(label: str) -> int:
+    number = 0
+    for character in label.upper():
+        number = number * 26 + ord(character) - ord("A") + 1
+    return number
+
+
+class XlsxSourceSpec(FrozenModel):
+    """One explicitly bounded named worksheet from an OOXML workbook."""
+
+    path: str = Field(min_length=1)
+    format: Literal["xlsx"]
+    sheet: str = Field(min_length=1)
+    range: str = Field(pattern=r"^[A-Za-z]+[1-9][0-9]*:[A-Za-z]+[1-9][0-9]*$")
+    header_row: int = Field(ge=0, strict=True)
+    engine: Literal["openpyxl"] = "openpyxl"
+    formula_policy: Literal["error", "cached_value"]
+    merged_cell_policy: Literal["error", "blank"]
+    max_compressed_bytes: int = Field(
+        default=XLSX_MAX_COMPRESSED_BYTES,
+        ge=1,
+        le=XLSX_MAX_COMPRESSED_BYTES,
+        strict=True,
+    )
+    max_zip_members: int = Field(
+        default=XLSX_MAX_ZIP_MEMBERS, ge=1, le=XLSX_MAX_ZIP_MEMBERS, strict=True
+    )
+    max_uncompressed_bytes: int = Field(
+        default=XLSX_MAX_UNCOMPRESSED_BYTES,
+        ge=1,
+        le=XLSX_MAX_UNCOMPRESSED_BYTES,
+        strict=True,
+    )
+    max_sheets: int = Field(default=XLSX_MAX_SHEETS, ge=1, le=XLSX_MAX_SHEETS, strict=True)
+    max_rows: int = Field(default=XLSX_MAX_ROWS, ge=1, le=XLSX_MAX_ROWS, strict=True)
+    max_columns: int = Field(
+        default=XLSX_MAX_COLUMNS, ge=1, le=XLSX_MAX_COLUMNS, strict=True
+    )
+    max_cells: int = Field(default=XLSX_MAX_CELLS, ge=1, le=XLSX_MAX_CELLS, strict=True)
+
+    @field_validator("path")
+    @classmethod
+    def normalize_xlsx_path(cls, value: str) -> str:
+        candidate = SourceConfig.normalize_relative_path(value)
+        if PurePosixPath(candidate).suffix.lower() != ".xlsx":
+            raise ValueError("xlsx source.path must end with .xlsx; .xls and .xlsm are unsupported")
+        return candidate
+
+    @field_validator("sheet")
+    @classmethod
+    def require_named_sheet(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("source.sheet must be a nonempty named worksheet")
+        return value
+
+    @field_validator("range")
+    @classmethod
+    def normalize_closed_range(cls, value: str) -> str:
+        match = _CLOSED_A1_RANGE.fullmatch(value)
+        if match is None:
+            raise ValueError("source.range must be one closed A1 range such as A1:F1000")
+        start_column, start_row, end_column, end_row = match.groups()
+        if int(start_row) > int(end_row) or _column_number(start_column) > _column_number(
+            end_column
+        ):
+            raise ValueError("source.range coordinates must not be reversed")
+        return f"{start_column.upper()}{start_row}:{end_column.upper()}{end_row}"
+
+    @model_validator(mode="after")
+    def validate_selected_bounds(self) -> XlsxSourceSpec:
+        match = _CLOSED_A1_RANGE.fullmatch(self.range)
+        assert match is not None
+        start_column, start_row, end_column, end_row = match.groups()
+        rows = int(end_row) - int(start_row) + 1
+        columns = _column_number(end_column) - _column_number(start_column) + 1
+        if self.header_row >= rows:
+            raise ValueError("source.header_row must be inside source.range")
+        if rows > self.max_rows:
+            raise ValueError("source.range exceeds source.max_rows")
+        if columns > self.max_columns:
+            raise ValueError("source.range exceeds source.max_columns")
+        if rows * columns > self.max_cells:
+            raise ValueError("source.range exceeds source.max_cells")
+        return self
+
+
+type SourceSpec = Annotated[SourceConfig | XlsxSourceSpec, Field(discriminator="format")]
+
+
 class ColumnSpec(FrozenModel):
     """A declared source column, scientific role, and physical unit."""
 
@@ -213,7 +313,7 @@ class Recipe(FrozenModel):
     """Complete schema-versioned recipe resolved with every default."""
 
     schema_version: Literal[1]
-    source: SourceConfig
+    source: SourceSpec
     columns: tuple[ColumnSpec, ...]
     validation: ValidationPolicy = Field(default_factory=ValidationPolicy)
     transforms: tuple[TransformSpec, ...] = ()
