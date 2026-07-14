@@ -115,9 +115,6 @@ class FrameSnapshot:
         columns = tuple(str(column) for column in frame.columns)
         if names != columns:
             raise ValueError("snapshot metadata must match dataframe columns in order")
-        available = frozenset(source_row_ids)
-        if any(not set(mask.source_row_ids) <= available for mask in masks):
-            raise ValueError("snapshot masks must reference rows present in the snapshot")
         object.__setattr__(self, "stage", stage)
         object.__setattr__(self, "lineage_id", lineage_id)
         object.__setattr__(self, "_frame", frame.copy(deep=True))
