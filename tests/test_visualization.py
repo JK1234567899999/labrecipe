@@ -115,8 +115,8 @@ def _transforms() -> TransformRunResult:
     processed = FrameSnapshot(
         "processed",
         "processed-lineage",
-        processed_frame,
-        tuple(range(1, 7)),
+        processed_frame.iloc[[0, 1, 3, 4, 5]].reset_index(drop=True),
+        (1, 2, 4, 5, 6),
         processed_metadata,
         (
             PointMask("missing", (2,), "signal"),

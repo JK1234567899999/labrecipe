@@ -79,10 +79,9 @@ def _mask_applies(mask: PointMask, snapshot: FrameSnapshot, column: str) -> bool
 
 def _mask_ids(snapshot: FrameSnapshot, kind: str, column: str) -> tuple[int, ...]:
     result: list[int] = []
-    allowed = frozenset(snapshot.source_row_ids)
     for mask in snapshot.masks:
         if mask.kind == kind and _mask_applies(mask, snapshot, column):
-            result.extend(row_id for row_id in mask.source_row_ids if row_id in allowed)
+            result.extend(mask.source_row_ids)
     return tuple(dict.fromkeys(result))
 
 
@@ -195,21 +194,31 @@ def _trace_layers(
                 )
         frame = snapshot.to_frame()
         positions = {row_id: i for i, row_id in enumerate(snapshot.source_row_ids)}
+        raw_snapshot = transforms.stages["raw"]
+        raw_frame = raw_snapshot.to_frame()
+        raw_positions = {row_id: i for i, row_id in enumerate(raw_snapshot.source_row_ids)}
         finite_y = frame[y_column].to_numpy(dtype=float, na_value=np.nan)
         anchor = float(np.nanmin(finite_y)) if np.isfinite(finite_y).any() else 0.0
         for kind in _MASK_KINDS:
             row_ids = tuple(
-                row_id for row_id in _mask_ids(snapshot, kind, y_column) if row_id in positions
+                row_id
+                for row_id in _mask_ids(snapshot, kind, y_column)
+                if row_id in positions or row_id in raw_positions
             )
             if not row_ids:
                 continue
-            x_values = [float(frame.iloc[positions[row_id]][spec.x_column]) for row_id in row_ids]
-            y_values = [
-                float(frame.iloc[positions[row_id]][y_column])
-                if np.isfinite(frame.iloc[positions[row_id]][y_column])
-                else anchor
-                for row_id in row_ids
-            ]
+            x_values: list[float] = []
+            y_values: list[float] = []
+            for row_id in row_ids:
+                if row_id in positions:
+                    row = frame.iloc[positions[row_id]]
+                    x_values.append(float(row[spec.x_column]))
+                    y_values.append(float(row[y_column]) if np.isfinite(row[y_column]) else anchor)
+                else:
+                    raw_row = raw_frame.iloc[raw_positions[row_id]]
+                    x_values.append(float(raw_row[spec.x_column]))
+                    raw_y = raw_row[y_column] if y_column in raw_frame else np.nan
+                    y_values.append(float(raw_y) if np.isfinite(raw_y) else anchor)
             marker, color = _MARKERS[kind]
             axis.scatter(x_values, y_values, marker=marker, color=color, label=kind)
             layers.append(
