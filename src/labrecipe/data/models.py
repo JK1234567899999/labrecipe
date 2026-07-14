@@ -154,9 +154,7 @@ class LoadedDataset:
         object.__setattr__(self, "source_facts", source_facts)
         object.__setattr__(self, "parser_facts", parser_facts)
         locations = tuple(
-            row
-            if isinstance(row, SourceLocation)
-            else SourceLocation(index + 1, row, row)
+            row if isinstance(row, SourceLocation) else SourceLocation(index + 1, row, row)
             for index, row in enumerate(source_rows)
         )
         object.__setattr__(self, "source_locations", locations)

@@ -110,9 +110,7 @@ def _contiguous_runs(mask: np.ndarray) -> tuple[tuple[int, int], ...]:
     return tuple(zip(starts.tolist(), ends.tolist(), strict=True))
 
 
-def _schema(
-    schema: tuple[ColumnSchema, ...], parameters: BaseModel
-) -> tuple[ColumnSchema, ...]:
+def _schema(schema: tuple[ColumnSchema, ...], parameters: BaseModel) -> tuple[ColumnSchema, ...]:
     assert isinstance(parameters, MissingParams)
     names = {item.name for item in schema}
     referenced = (*parameters.columns, *((parameters.axis,) if parameters.axis else ()))
@@ -258,13 +256,10 @@ def handle_missing(
                 axis_gap = float(axis[end + 1] - axis[start - 1]) if interior else None
                 if axis_gap is not None:
                     maximum_axis_gap = (
-                        axis_gap
-                        if maximum_axis_gap is None
-                        else max(maximum_axis_gap, axis_gap)
+                        axis_gap if maximum_axis_gap is None else max(maximum_axis_gap, axis_gap)
                     )
-                within_axis = (
-                    parameters.max_gap_axis is None
-                    or (axis_gap is not None and axis_gap <= parameters.max_gap_axis)
+                within_axis = parameters.max_gap_axis is None or (
+                    axis_gap is not None and axis_gap <= parameters.max_gap_axis
                 )
                 allowed = interior and run_length <= parameters.max_gap_samples and within_axis
                 if not allowed:
@@ -312,8 +307,7 @@ def handle_missing(
             values = changed[column]
             remaining_missing = values.isna().to_numpy()
             remaining_nonfinite = (
-                ~np.isfinite(values.to_numpy(dtype=float, na_value=np.nan))
-                & ~remaining_missing
+                ~np.isfinite(values.to_numpy(dtype=float, na_value=np.nan)) & ~remaining_missing
             )
             if remaining_missing.any() or remaining_nonfinite.any():
                 _fail(

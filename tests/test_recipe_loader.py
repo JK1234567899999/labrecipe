@@ -97,13 +97,14 @@ def test_loader_aggregates_strict_schema_errors(replacement: bytes, location: st
 
     assert any(diagnostic.location == location for diagnostic in caught.value.diagnostics)
     assert all(
-        diagnostic.code == "RECIPE_SCHEMA_INVALID"
-        for diagnostic in caught.value.diagnostics
+        diagnostic.code == "RECIPE_SCHEMA_INVALID" for diagnostic in caught.value.diagnostics
     )
 
 
 def test_loader_rejects_duplicate_operation_ids() -> None:
-    content = valid_yaml() + b"""transforms:
+    content = (
+        valid_yaml()
+        + b"""transforms:
   - id: repeated
     operation: first
     output_stage: first
@@ -111,6 +112,7 @@ def test_loader_rejects_duplicate_operation_ids() -> None:
     operation: second
     output_stage: second
 """
+    )
 
     with pytest.raises(RecipeValidationError, match="unique"):
         load_recipe_bytes(content)

@@ -243,7 +243,5 @@ def test_stochastic_context_is_scoped_repeatable_and_manifested(tmp_path: Path) 
 
 def test_engine_request_mode_is_the_only_public_orchestration_switch(tmp_path: Path) -> None:
     recipe = complete_recipe(tmp_path)
-    result = engine.execute(
-        EngineRequest(ExecutionMode.PLAN, recipe, recipe_directory=tmp_path)
-    )
+    result = engine.execute(EngineRequest(ExecutionMode.PLAN, recipe, recipe_directory=tmp_path))
     assert result == plan_recipe(recipe, recipe_directory=tmp_path)

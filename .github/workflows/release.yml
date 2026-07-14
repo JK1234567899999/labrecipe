@@ -1,0 +1,96 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.13"
+      - uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
+        with:
+          version: "0.11.28"
+          enable-cache: true
+      - name: Install locked release environment
+        run: uv sync --frozen --no-install-project --all-groups --extra excel
+      - name: Require tag, package, and citation versions to match
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          uv run --frozen --no-sync python - <<'PY'
+          import os
+          import tomllib
+          from pathlib import Path
+          import yaml
+
+          version = tomllib.loads(Path("pyproject.toml").read_text())["project"]["version"]
+          citation_version = str(yaml.safe_load(Path("CITATION.cff").read_text())["version"])
+          assert os.environ["RELEASE_TAG"] == f"v{version}"
+          assert citation_version == version
+          PY
+      - run: uv run --frozen --no-sync pytest -W error -q
+        env:
+          MPLBACKEND: Agg
+      - run: uv run --frozen --no-sync sphinx-build -E -W --keep-going -b html docs docs/_build/html
+      - name: Build one source archive and one wheel
+        run: uv run --frozen --no-sync python -m build --no-isolation
+      - run: uv run --frozen --no-sync twine check dist/*
+      - run: uv run --frozen --no-sync pytest tests/test_distribution.py -q
+      - name: Smoke exact wheel in core and Excel environments
+        run: |
+          uv run --frozen --no-sync python scripts/smoke_built_wheel.py --wheel dist/labrecipe-0.1.0-py3-none-any.whl --mode core
+          uv run --frozen --no-sync python scripts/smoke_built_wheel.py --wheel dist/labrecipe-0.1.0-py3-none-any.whl --mode excel
+      - name: Assert release inventory and create checksums
+        run: |
+          uv run --frozen --no-sync python - <<'PY'
+          from pathlib import Path
+
+          files = sorted(path.name for path in Path("dist").iterdir() if path.is_file())
+          assert files == ["labrecipe-0.1.0-py3-none-any.whl", "labrecipe-0.1.0.tar.gz"]
+          PY
+          cd dist
+          sha256sum labrecipe-0.1.0-py3-none-any.whl labrecipe-0.1.0.tar.gz > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: release-distributions
+          path: |
+            dist/labrecipe-0.1.0-py3-none-any.whl
+            dist/labrecipe-0.1.0.tar.gz
+            dist/SHA256SUMS
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/labrecipe/
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: release-distributions
+          path: dist
+      - name: Verify downloaded artifact bytes
+        working-directory: dist
+        run: sha256sum -c SHA256SUMS
+      - name: Keep checksum metadata outside the package upload directory
+        run: mv dist/SHA256SUMS SHA256SUMS
+      - uses: pypa/gh-action-pypi-publish@106e0b0b7c337fa67ed433972f777c6357f78598 # v1.13.0
+        with:
+          packages-dir: dist/
+          attestations: true

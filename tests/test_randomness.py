@@ -26,13 +26,14 @@ def test_kind_and_operation_id_create_independent_streams() -> None:
     changed_id, _ = derive_operation_rng(42, "analysis", "bootstrap-b")
     changed_kind, _ = derive_operation_rng(42, "transform", "bootstrap-a")
 
-    assert base.integers(0, 2**31, size=8).tolist() != changed_id.integers(
-        0, 2**31, size=8
-    ).tolist()
+    assert (
+        base.integers(0, 2**31, size=8).tolist() != changed_id.integers(0, 2**31, size=8).tolist()
+    )
     base_again, _ = derive_operation_rng(42, "analysis", "bootstrap-a")
-    assert base_again.integers(0, 2**31, size=8).tolist() != changed_kind.integers(
-        0, 2**31, size=8
-    ).tolist()
+    assert (
+        base_again.integers(0, 2**31, size=8).tolist()
+        != changed_kind.integers(0, 2**31, size=8).tolist()
+    )
 
 
 def test_global_numpy_random_state_does_not_affect_operation_stream() -> None:

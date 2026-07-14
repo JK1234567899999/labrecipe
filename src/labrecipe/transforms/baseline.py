@@ -55,9 +55,7 @@ class PolynomialBaselineParams(BaseModel):
         if self.fit_ranges is not None:
             if not self.fit_ranges:
                 raise ValueError("fit_ranges must not be empty when provided")
-            for previous, current in zip(
-                self.fit_ranges, self.fit_ranges[1:], strict=False
-            ):
+            for previous, current in zip(self.fit_ranges, self.fit_ranges[1:], strict=False):
                 if current.minimum <= previous.maximum:
                     raise ValueError("fit_ranges must be ordered and non-overlapping")
         return self
@@ -112,9 +110,7 @@ def _fail(
     )
 
 
-def _metadata(
-    metadata: tuple[ColumnMetadata, ...], name: str
-) -> ColumnMetadata | None:
+def _metadata(metadata: tuple[ColumnMetadata, ...], name: str) -> ColumnMetadata | None:
     return next((item for item in metadata if item.name == name), None)
 
 
@@ -175,9 +171,7 @@ def _check_outputs(
     corrected_column: str,
     context: GroupContext,
 ) -> None:
-    collisions = [
-        column for column in (baseline_column, corrected_column) if column in frame
-    ]
+    collisions = [column for column in (baseline_column, corrected_column) if column in frame]
     if collisions:
         _fail(
             "BASELINE_OUTPUT_COLLISION",
@@ -219,9 +213,7 @@ def _deltas(
     for key in ("minimum", "maximum", "area"):
         left = original[key]
         right = corrected[key]
-        output[key] = (
-            float(right) - float(left) if left is not None and right is not None else None
-        )
+        output[key] = float(right) - float(left) if left is not None and right is not None else None
     return output
 
 
@@ -242,15 +234,10 @@ def _unit_expression(item: ColumnMetadata) -> str:
     return "dimensionless" if item.unitless else str(item.unit)
 
 
-def _coefficient_units(
-    signal: ColumnMetadata, axis: ColumnMetadata, degree: int
-) -> list[str]:
+def _coefficient_units(signal: ColumnMetadata, axis: ColumnMetadata, degree: int) -> list[str]:
     signal_unit = parse_unit(_unit_expression(signal))
     axis_unit = parse_unit(_unit_expression(axis))
-    return [
-        str(signal_unit / axis_unit**power)
-        for power in range(degree, -1, -1)
-    ]
+    return [str(signal_unit / axis_unit**power) for power in range(degree, -1, -1)]
 
 
 def polynomial_baseline(
@@ -260,15 +247,11 @@ def polynomial_baseline(
     metadata: tuple[ColumnMetadata, ...],
 ) -> TransformOutcome:
     assert isinstance(parameters, PolynomialBaselineParams)
-    _check_outputs(
-        frame, parameters.baseline_column, parameters.corrected_column, context
-    )
+    _check_outputs(frame, parameters.baseline_column, parameters.corrected_column, context)
     axis_metadata = _metadata(metadata, parameters.axis_column)
     signal_metadata = _metadata(metadata, parameters.signal_column)
     if axis_metadata is None or signal_metadata is None:
-        missing = (
-            parameters.axis_column if axis_metadata is None else parameters.signal_column
-        )
+        missing = parameters.axis_column if axis_metadata is None else parameters.signal_column
         _fail(
             "BASELINE_COLUMN_UNKNOWN",
             f"Column {missing!r} has no metadata.",
@@ -316,9 +299,7 @@ def polynomial_baseline(
             details={"fit_count": fit_count, "degree": parameters.degree},
         )
     design = np.vander(axis[fit_mask], N=parameters.degree + 1, increasing=False)
-    coefficients, _, rank, singular_values = np.linalg.lstsq(
-        design, signal[fit_mask], rcond=None
-    )
+    coefficients, _, rank, singular_values = np.linalg.lstsq(design, signal[fit_mask], rcond=None)
     if int(rank) < parameters.degree + 1:
         _fail(
             "BASELINE_FIT_RANK_DEFICIENT",
@@ -387,18 +368,12 @@ def polynomial_baseline(
     )
     masks: list[PointMask] = []
     if excluded_ids:
-        masks.append(
-            PointMask("excluded", excluded_ids, parameters.signal_column, context.key)
-        )
+        masks.append(PointMask("excluded", excluded_ids, parameters.signal_column, context.key))
     if propagated_ids:
         masks.extend(
             [
-                PointMask(
-                    "missing", propagated_ids, parameters.baseline_column, context.key
-                ),
-                PointMask(
-                    "missing", propagated_ids, parameters.corrected_column, context.key
-                ),
+                PointMask("missing", propagated_ids, parameters.baseline_column, context.key),
+                PointMask("missing", propagated_ids, parameters.corrected_column, context.key),
             ]
         )
     return TransformOutcome(
@@ -435,9 +410,7 @@ def rolling_quantile_baseline(
     metadata: tuple[ColumnMetadata, ...],
 ) -> TransformOutcome:
     assert isinstance(parameters, RollingQuantileBaselineParams)
-    _check_outputs(
-        frame, parameters.baseline_column, parameters.corrected_column, context
-    )
+    _check_outputs(frame, parameters.baseline_column, parameters.corrected_column, context)
     signal_metadata = _metadata(metadata, parameters.signal_column)
     if signal_metadata is None:
         _fail(
@@ -467,9 +440,7 @@ def rolling_quantile_baseline(
             details={"source_row_ids": list(_source_ids(missing, context))},
         )
     effective_min = (
-        parameters.min_periods
-        if parameters.edge_policy == "partial"
-        else parameters.window
+        parameters.min_periods if parameters.edge_policy == "partial" else parameters.window
     )
     series = pd.Series(signal)
     baseline = (
@@ -538,23 +509,15 @@ def rolling_quantile_baseline(
     if edge_ids:
         masks.extend(
             [
-                PointMask(
-                    "edge_affected", edge_ids, parameters.baseline_column, context.key
-                ),
-                PointMask(
-                    "edge_affected", edge_ids, parameters.corrected_column, context.key
-                ),
+                PointMask("edge_affected", edge_ids, parameters.baseline_column, context.key),
+                PointMask("edge_affected", edge_ids, parameters.corrected_column, context.key),
             ]
         )
     if propagated_ids:
         masks.extend(
             [
-                PointMask(
-                    "missing", propagated_ids, parameters.baseline_column, context.key
-                ),
-                PointMask(
-                    "missing", propagated_ids, parameters.corrected_column, context.key
-                ),
+                PointMask("missing", propagated_ids, parameters.baseline_column, context.key),
+                PointMask("missing", propagated_ids, parameters.corrected_column, context.key),
             ]
         )
     return TransformOutcome(

@@ -206,9 +206,7 @@ def run_transforms(
     """Execute recipe transforms in order and publish only fully validated stages."""
 
     recipe = (
-        resolved_recipe.resolved
-        if isinstance(resolved_recipe, RecipeDocument)
-        else resolved_recipe
+        resolved_recipe.resolved if isinstance(resolved_recipe, RecipeDocument) else resolved_recipe
     )
     randomness = randomness or RunRandomness(recipe.random_seed)
     raw_schema = plan.stage_schemas["raw"]

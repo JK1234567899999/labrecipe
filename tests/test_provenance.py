@@ -23,9 +23,7 @@ from labrecipe.serialization import EquivalencePolicy, canonical_json_bytes
 
 
 def scientific_result(tmp_path: Path):
-    (tmp_path / "data.csv").write_text(
-        "time,signal\n0,0\n1,1\n2,2\n3,3\n", encoding="utf-8"
-    )
+    (tmp_path / "data.csv").write_text("time,signal\n0,0\n1,1\n2,2\n3,3\n", encoding="utf-8")
     recipe = {
         "schema_version": 1,
         "source": {"path": "data.csv", "format": "csv"},

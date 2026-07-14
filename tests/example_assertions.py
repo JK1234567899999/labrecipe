@@ -63,9 +63,7 @@ def _metric_records(bundle: Path) -> list[dict[str, Any]]:
     return load_json(bundle / "tables/metrics.json")["records"]
 
 
-def _metric_match(
-    records: list[dict[str, Any]], expected: dict[str, Any]
-) -> dict[str, Any]:
+def _metric_match(records: list[dict[str, Any]], expected: dict[str, Any]) -> dict[str, Any]:
     matches = [
         record
         for record in records
@@ -135,23 +133,17 @@ def _assert_dirty_source_evidence(bundle: Path, expected: dict[str, Any]) -> Non
         for item in by_code["COLUMN_NONFINITE_VALUES"].details["source_locations"]
     ] == evidence["positive_infinity_source_row_ids"]
     assert [
-        item["logical_record"]
-        for item in by_code["AXIS_NON_MONOTONIC"].details["source_locations"]
+        item["logical_record"] for item in by_code["AXIS_NON_MONOTONIC"].details["source_locations"]
     ] == evidence["nonmonotonic_source_row_ids"]
     assert [
-        item["logical_record"]
-        for item in by_code["AXIS_GAP"].details["source_locations"]
+        item["logical_record"] for item in by_code["AXIS_GAP"].details["source_locations"]
     ] == evidence["gap_right_source_row_ids"]
 
     raw = pd.read_csv(bundle / "data/stages/raw.csv", keep_default_na=False, na_values=[""])
     schema = load_json(bundle / "data/stages/raw.schema.json")
     raw["source_row_id"] = schema["source_row_ids"]
-    duplicate = raw.duplicated(
-        subset=["device", "replicate", "time_s"], keep=False
-    )
-    assert raw.loc[duplicate, "source_row_id"].tolist() == evidence[
-        "duplicate_source_row_ids"
-    ]
+    duplicate = raw.duplicated(subset=["device", "replicate", "time_s"], keep=False)
+    assert raw.loc[duplicate, "source_row_id"].tolist() == evidence["duplicate_source_row_ids"]
 
 
 def assert_example_bundle(example_id: str, bundle: Path) -> Manifest:
@@ -175,9 +167,9 @@ def assert_example_bundle(example_id: str, bundle: Path) -> Manifest:
     assert manifest.identity.raw_sha256 == source_meta["sha256"]
     assert manifest.source["facts"]["byte_size"] == source_meta["byte_size"]
     recipe = EXAMPLES / example_id / "recipe.yaml"
-    assert manifest.identity.submitted_recipe_hash == hashlib.sha256(
-        recipe.read_bytes()
-    ).hexdigest()
+    assert (
+        manifest.identity.submitted_recipe_hash == hashlib.sha256(recipe.read_bytes()).hexdigest()
+    )
     assert _diagnostics(manifest) == expected["diagnostics"]
     assert _masks(manifest) == expected["masks"]
 

@@ -349,9 +349,7 @@ def test_planner_propagates_schema_and_rejects_forward_old_column_reference() ->
 def test_planner_rejects_output_collision_and_incompatible_unit_effect(
     effect: ColumnSchemaEffect,
 ) -> None:
-    recipe = transform_recipe(
-        [{"id": "bad", "operation": "fake.bad", "output_stage": "bad"}]
-    )
+    recipe = transform_recipe([{"id": "bad", "operation": "fake.bad", "output_stage": "bad"}])
 
     with pytest.raises(RecipeValidationError) as caught:
         plan_recipe(recipe, registry=transform_registry(descriptor("fake.bad", effect=effect)))

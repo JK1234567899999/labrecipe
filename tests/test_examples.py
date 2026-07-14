@@ -34,9 +34,7 @@ def assert_no_staging_debris(root: Path) -> None:
 
 
 @pytest.mark.parametrize("example_id", CORE_EXAMPLES)
-def test_core_examples_execute_through_api_and_cli(
-    example_id: str, tmp_path: Path
-) -> None:
+def test_core_examples_execute_through_api_and_cli(example_id: str, tmp_path: Path) -> None:
     recipe = EXAMPLES / example_id / "recipe.yaml"
     before = source_state(example_id)
     api_target = tmp_path / f"{example_id}-api"

@@ -87,8 +87,7 @@ def _scan_records(
         ) from exc
     data_records = records[parser.header + 1 :]
     locations = tuple(
-        SourceLocation(index + 1, start, end)
-        for index, (_, start, end) in enumerate(data_records)
+        SourceLocation(index + 1, start, end) for index, (_, start, end) in enumerate(data_records)
     )
     return header, locations
 

@@ -80,9 +80,7 @@ class ParserConfig(FrozenModel):
     date_policy: Literal["none", "iso8601"] = "none"
     date_columns: tuple[str, ...] = ()
     engine: Literal["python", "c"] = "python"
-    dtypes: Mapping[str, Literal["string", "float", "int", "boolean"]] = Field(
-        default_factory=dict
-    )
+    dtypes: Mapping[str, Literal["string", "float", "int", "boolean"]] = Field(default_factory=dict)
 
     @field_validator("dtypes", mode="after")
     @classmethod
@@ -171,9 +169,7 @@ class XlsxSourceSpec(FrozenModel):
     )
     max_sheets: int = Field(default=XLSX_MAX_SHEETS, ge=1, le=XLSX_MAX_SHEETS, strict=True)
     max_rows: int = Field(default=XLSX_MAX_ROWS, ge=1, le=XLSX_MAX_ROWS, strict=True)
-    max_columns: int = Field(
-        default=XLSX_MAX_COLUMNS, ge=1, le=XLSX_MAX_COLUMNS, strict=True
-    )
+    max_columns: int = Field(default=XLSX_MAX_COLUMNS, ge=1, le=XLSX_MAX_COLUMNS, strict=True)
     max_cells: int = Field(default=XLSX_MAX_CELLS, ge=1, le=XLSX_MAX_CELLS, strict=True)
 
     @field_validator("path")
@@ -315,12 +311,8 @@ class OutputsConfig(FrozenModel):
     stage_selection: Literal["all_derived"] | tuple[str, ...] = "all_derived"
     data_formats: tuple[Literal["csv"], ...] = ("csv",)
     figure_formats: tuple[Literal["png", "svg", "pdf"], ...] = ("png",)
-    default_numeric_tolerance: NumericTolerance | None = Field(
-        default_factory=NumericTolerance
-    )
-    numeric_tolerances: Mapping[str, Mapping[str, NumericTolerance]] = Field(
-        default_factory=dict
-    )
+    default_numeric_tolerance: NumericTolerance | None = Field(default_factory=NumericTolerance)
+    numeric_tolerances: Mapping[str, Mapping[str, NumericTolerance]] = Field(default_factory=dict)
 
     @field_validator("directory")
     @classmethod
@@ -370,8 +362,7 @@ class OutputsConfig(FrozenModel):
     ) -> dict[str, dict[str, dict[str, float]]]:
         return {
             stage: {
-                column: tolerance.model_dump(mode="json")
-                for column, tolerance in columns.items()
+                column: tolerance.model_dump(mode="json") for column, tolerance in columns.items()
             }
             for stage, columns in value.items()
         }

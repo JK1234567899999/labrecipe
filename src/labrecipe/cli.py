@@ -55,9 +55,7 @@ def _operation_record(plan: ExecutionPlan) -> list[dict[str, Any]]:
             "source_stage": item.source_stage,
             "output_stage": item.output_stage,
             "parameters": dict(item.parameters),
-            "randomness": (
-                None if item.randomness is None else item.randomness.as_record()
-            ),
+            "randomness": (None if item.randomness is None else item.randomness.as_record()),
         }
         for item in plan.operations
     ]
@@ -148,9 +146,7 @@ def _text(record: dict[str, Any]) -> str:
         lines.append("Diagnostics:")
         for item in diagnostics:
             location = f" at {item['location']}" if item["location"] else ""
-            count = (
-                f" (count={item['count']})" if item["count"] is not None else ""
-            )
+            count = f" (count={item['count']})" if item["count"] is not None else ""
             hint = f" Hint: {item['hint']}" if item["hint"] else ""
             lines.append(
                 f"[{str(item['severity']).upper()} {item['code']}] "

@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling>=1.27"]
+requires = ["hatchling>=1.31"]
 build-backend = "hatchling.build"
 
 [project]
@@ -53,6 +53,36 @@ docs = [
   "sphinx>=8,<10",
 ]
 
+[dependency-groups]
+test = [
+  "pytest>=8.3",
+]
+lint = [
+  "ruff>=0.8",
+]
+type = [
+  "mypy>=1.13",
+  "pandas-stubs>=2.2",
+  "types-PyYAML>=6.0",
+]
+security = [
+  "pip-audit>=2.10",
+  "zizmor>=1.26",
+]
+release = [
+  "build>=1.2",
+  "hatchling>=1.31",
+  "twine>=6",
+]
+documentation = [
+  "myst-parser>=4,<6",
+  "pydata-sphinx-theme>=0.16,<1",
+  "sphinx>=8,<10",
+]
+
+[tool.uv]
+required-version = "==0.11.28"
+
 [project.urls]
 Repository = "https://github.com/labrecipe/labrecipe"
 Documentation = "https://labrecipe.readthedocs.io/"
@@ -69,6 +99,9 @@ include = [
   "/examples",
   "/docs",
   "/scripts",
+  "/.github",
+  "/.python-version",
+  "/uv.lock",
   "/pyproject.toml",
   "/README.md",
   "/LICENSE",
@@ -78,6 +111,7 @@ include = [
   "/SECURITY.md",
   "/CITATION.cff",
   "/CHANGELOG.md",
+  "/RELEASING.md",
 ]
 exclude = ["/docs/_build"]
 
@@ -97,4 +131,10 @@ select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-packages = ["labrecipe"]
+mypy_path = "src"
+files = [
+  "src/labrecipe/api.py",
+  "src/labrecipe/hashing.py",
+  "src/labrecipe/randomness.py",
+]
+follow_imports = "skip"

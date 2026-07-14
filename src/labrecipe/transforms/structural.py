@@ -36,11 +36,7 @@ class CropParams(BaseModel):
 
     @model_validator(mode="after")
     def validate_bounds_and_columns(self) -> CropParams:
-        if (
-            self.minimum is not None
-            and self.maximum is not None
-            and self.minimum > self.maximum
-        ):
+        if self.minimum is not None and self.maximum is not None and self.minimum > self.maximum:
             raise ValueError("minimum must be less than or equal to maximum")
         if self.retained_columns is not None:
             if not self.retained_columns:
@@ -144,9 +140,7 @@ def _fail(
 
 def _protected(metadata: tuple[ColumnMetadata, ...]) -> tuple[str, ...]:
     return tuple(
-        item.name
-        for item in metadata
-        if item.role in {ColumnRole.GROUP, ColumnRole.REPLICATE}
+        item.name for item in metadata if item.role in {ColumnRole.GROUP, ColumnRole.REPLICATE}
     )
 
 
@@ -217,9 +211,7 @@ def crop_select(
     output_ids = _ids(retained_positions, context)
     removed_ids = _ids(removed_positions, context)
     masks = (
-        (PointMask("excluded", removed_ids, parameters.axis, context.key),)
-        if removed_ids
-        else ()
+        (PointMask("excluded", removed_ids, parameters.axis, context.key),) if removed_ids else ()
     )
     evidence = MethodEvidence(
         "select_crop",
@@ -323,9 +315,7 @@ def handle_duplicates(
         masks = (PointMask("flagged", duplicate_ids, None, context.key),)
     elif parameters.policy in {"drop_first", "drop_last"}:
         keep_choice = "last" if parameters.policy == "drop_first" else "first"
-        remove = frame.duplicated(
-            subset=list(parameters.subset), keep=keep_choice
-        ).to_numpy()
+        remove = frame.duplicated(subset=list(parameters.subset), keep=keep_choice).to_numpy()
         keep = ~remove
         removed_ids = _ids(np.flatnonzero(remove), context)
         output_ids = _ids(np.flatnonzero(keep), context)

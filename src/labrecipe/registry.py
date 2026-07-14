@@ -75,8 +75,7 @@ def _accepts_context(function: Callable[..., Any], ordinary_arguments: int) -> b
     positional = tuple(
         item
         for item in parameters
-        if item.kind
-        in {inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD}
+        if item.kind in {inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD}
     )
     return len(positional) >= ordinary_arguments + 1
 
@@ -91,9 +90,7 @@ def _validate_random_contract(
 ) -> None:
     facts = (rng_algorithm, resample_parameter, batch_parameter)
     if stochastic and (any(item is None or not item for item in facts)):
-        raise ValueError(
-            "stochastic descriptors require algorithm, resample, and batch fields"
-        )
+        raise ValueError("stochastic descriptors require algorithm, resample, and batch fields")
     if stochastic and not callable_accepts_context:
         raise ValueError("stochastic descriptor callable must accept OperationContext")
     if not stochastic and any(item is not None for item in facts):

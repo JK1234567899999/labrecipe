@@ -81,11 +81,7 @@ def test_group_and_bounded_workbook_metadata_are_exact() -> None:
     grouped = load_json(EXAMPLES / "grouped_sweep/expected.json")
     assert grouped["groups"]["groups"] == ["D1", "D2"]
     assert grouped["groups"]["experimental_units"] == 4
-    slopes = [
-        metric["value"][0]
-        for metric in grouped["metrics"]
-        if metric["metric"] == "gradient"
-    ]
+    slopes = [metric["value"][0] for metric in grouped["metrics"] if metric["metric"] == "gradient"]
     assert slopes == [1.0, 2.0, 3.0, 4.0]
 
     recipe = yaml.safe_load((EXAMPLES / "xlsx_named_range/recipe.yaml").read_bytes())

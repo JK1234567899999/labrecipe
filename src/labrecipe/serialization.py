@@ -74,8 +74,7 @@ def _json_value(value: Any, *, location: str = "artifact") -> Any:
         return result
     if isinstance(value, Sequence) and not isinstance(value, str | bytes | bytearray):
         return [
-            _json_value(item, location=f"{location}[{index}]")
-            for index, item in enumerate(value)
+            _json_value(item, location=f"{location}[{index}]") for index, item in enumerate(value)
         ]
     if isinstance(value, np.generic):
         return _json_value(value.item(), location=location)
@@ -102,8 +101,7 @@ def canonical_json_bytes(value: Any) -> bytes:
             f"Value cannot be represented as strict canonical JSON: {exc}.",
             location="artifact.json",
             hint=(
-                "Remove non-finite numbers, private paths, naive datetimes, "
-                "or unsupported values."
+                "Remove non-finite numbers, private paths, naive datetimes, or unsupported values."
             ),
         ) from exc
     return f"{text}\n".encode()
@@ -116,9 +114,7 @@ def canonical_csv_bytes(
 ) -> bytes:
     """Serialize a dataframe without changing declared column or row order."""
 
-    selected = (
-        tuple(str(column) for column in frame.columns) if columns is None else tuple(columns)
-    )
+    selected = tuple(str(column) for column in frame.columns) if columns is None else tuple(columns)
     if len(selected) != len(set(selected)) or any(
         column not in frame.columns for column in selected
     ):
@@ -181,9 +177,7 @@ def stage_schema_record(snapshot: FrameSnapshot) -> dict[str, Any]:
         )
         nan_masks[column] = [bool(value) for value in series.isna().tolist()]
         if pd.api.types.is_numeric_dtype(series.dtype):
-            numeric = pd.to_numeric(series, errors="raise").to_numpy(
-                dtype=float, na_value=np.nan
-            )
+            numeric = pd.to_numeric(series, errors="raise").to_numpy(dtype=float, na_value=np.nan)
             positive_infinity_masks[column] = [bool(value) for value in np.isposinf(numeric)]
             negative_infinity_masks[column] = [bool(value) for value in np.isneginf(numeric)]
         else:
@@ -306,10 +300,7 @@ class EquivalencePolicy(BaseModel):
     def serialize_tolerances(
         self, value: Mapping[str, NumericTolerance]
     ) -> dict[str, dict[str, float]]:
-        return {
-            column: tolerance.model_dump(mode="json")
-            for column, tolerance in value.items()
-        }
+        return {column: tolerance.model_dump(mode="json") for column, tolerance in value.items()}
 
     def as_record(self) -> dict[str, Any]:
         return self.model_dump(mode="json")

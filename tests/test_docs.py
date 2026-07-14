@@ -27,14 +27,11 @@ CLEAN_RECIPE = ROOT / "examples/clean_time_series/recipe.yaml"
 def _closed_manifest(bundle: Path) -> Manifest:
     manifest = Manifest.model_validate_json((bundle / "manifest.json").read_bytes())
     payloads = {
-        artifact.path: (bundle / artifact.path).read_bytes()
-        for artifact in manifest.artifacts
+        artifact.path: (bundle / artifact.path).read_bytes() for artifact in manifest.artifacts
     }
     validate_manifest(manifest, artifact_payloads=payloads)
     disk_paths = {
-        path.relative_to(bundle).as_posix()
-        for path in bundle.rglob("*")
-        if path.is_file()
+        path.relative_to(bundle).as_posix() for path in bundle.rglob("*") if path.is_file()
     }
     assert disk_paths == {
         "manifest.json",
@@ -77,9 +74,7 @@ def test_documentation_navigation_public_surface_and_method_registry_match() -> 
         "troubleshooting",
         "reproducibility",
     ]
-    assert [item for item in expected_navigation if f"\n{item}\n" in index] == (
-        expected_navigation
-    )
+    assert [item for item in expected_navigation if f"\n{item}\n" in index] == (expected_navigation)
 
     cli_api = (DOCS / "cli-api.md").read_text()
     for command in ("validate", "inspect", "plan", "explain", "run"):

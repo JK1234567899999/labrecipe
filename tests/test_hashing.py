@@ -9,8 +9,7 @@ from labrecipe.hashing import canonical_json, hash_bytes, hash_canonical_json, h
 
 def test_hash_bytes_matches_standard_sha256() -> None:
     assert hash_bytes(b"abc") == (
-        "ba7816bf8f01cfea414140de5dae2223"
-        "b00361a396177a9cb410ff61f20015ad"
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
     )
 
 
@@ -36,4 +35,3 @@ def test_canonical_json_has_stable_sorted_compact_form() -> None:
 def test_canonical_json_rejects_non_finite_numbers(value: float) -> None:
     with pytest.raises(ValueError, match="Out of range float values"):
         canonical_json({"value": value})
-

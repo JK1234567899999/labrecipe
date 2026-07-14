@@ -17,4 +17,3 @@ def units_compatible(left: str, right: str) -> bool:
     """Compare physical dimensionality without converting experimental values."""
 
     return parse_unit(left).dimensionality == parse_unit(right).dimensionality
-

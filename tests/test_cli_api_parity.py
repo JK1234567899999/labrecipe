@@ -43,9 +43,7 @@ def test_csv_api_and_cli_have_identical_science_inventory_and_provenance(
     tmp_path: Path,
 ) -> None:
     recipe = tmp_path / "recipe.yaml"
-    recipe.write_bytes(
-        (Path(__file__).parent / "fixtures/recipe-complete.yaml").read_bytes()
-    )
+    recipe.write_bytes((Path(__file__).parent / "fixtures/recipe-complete.yaml").read_bytes())
     (tmp_path / "experiment.csv").write_bytes(SOURCE)
     api_target = tmp_path / "api"
     cli_target = tmp_path / "cli"

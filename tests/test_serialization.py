@@ -70,13 +70,17 @@ def recipe_mapping() -> dict[str, object]:
 
 
 def snapshot(*, unit: str = "V", frame: pd.DataFrame | None = None) -> FrameSnapshot:
-    data = frame if frame is not None else pd.DataFrame(
-        {
-            "time": [0.0, 1.0, 2.0],
-            "signal": [1.0, np.nan, np.inf],
-            "group": ["a", "a", "b"],
-            "replicate": [1, 2, 1],
-        }
+    data = (
+        frame
+        if frame is not None
+        else pd.DataFrame(
+            {
+                "time": [0.0, 1.0, 2.0],
+                "signal": [1.0, np.nan, np.inf],
+                "group": ["a", "a", "b"],
+                "replicate": [1, 2, 1],
+            }
+        )
     )
     return FrameSnapshot(
         "clean",
@@ -99,10 +103,13 @@ def test_canonical_json_golden_utf8_sorted_compact_and_terminal_lf() -> None:
         "path": Path("logical/result.json"),
     }
 
-    assert canonical_json_bytes(value) == (
-        '{"a":{"n":2,"when":"2026-07-14T10:00:00.000000Z"},'
-        '"path":"logical/result.json","z":"한글"}\n'
-    ).encode()
+    assert (
+        canonical_json_bytes(value)
+        == (
+            '{"a":{"n":2,"when":"2026-07-14T10:00:00.000000Z"},'
+            '"path":"logical/result.json","z":"한글"}\n'
+        ).encode()
+    )
 
 
 @pytest.mark.parametrize("value", [np.nan, np.inf, -np.inf, Path("/private/data.json")])
@@ -122,9 +129,10 @@ def test_canonical_csv_golden_order_quoting_float_nan_and_lf() -> None:
         index=[9, 3, 1],
     )
 
-    assert canonical_csv_bytes(frame, columns=("value", "label")) == (
-        'value,label\n1.2345678901234567,"한글,one"\nNaN,"two""quoted"\n2,three\n'
-    ).encode()
+    assert (
+        canonical_csv_bytes(frame, columns=("value", "label"))
+        == ('value,label\n1.2345678901234567,"한글,one"\nNaN,"two""quoted"\n2,three\n').encode()
+    )
 
 
 def test_stage_schema_records_dtypes_units_rows_labels_and_separate_masks() -> None:

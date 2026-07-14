@@ -111,9 +111,7 @@ class ReassemblyResult:
         return self._frame.copy(deep=True)
 
 
-def _role_columns(
-    metadata: Sequence[ColumnMetadata], role: ColumnRole
-) -> tuple[str, ...]:
+def _role_columns(metadata: Sequence[ColumnMetadata], role: ColumnRole) -> tuple[str, ...]:
     return tuple(item.name for item in metadata if item.role is role)
 
 
@@ -139,9 +137,7 @@ def partition_frame(
 
     partitions: list[GroupPartition] = []
     for key, group_positions in positions.items():
-        labels = tuple(
-            (name, _label(value)) for name, value in zip(key_columns, key, strict=True)
-        )
+        labels = tuple((name, _label(value)) for name, value in zip(key_columns, key, strict=True))
         group_labels = labels[: len(group_columns)]
         replicate_labels = labels[len(group_columns) :]
         row_ids = tuple(source_row_ids[position] for position in group_positions)
@@ -163,9 +159,7 @@ def partition_frame(
 def partition_snapshot(snapshot: Any) -> tuple[GroupPartition, ...]:
     """Partition a FrameSnapshot without exposing its owned dataframe."""
 
-    return partition_frame(
-        snapshot.to_frame(), snapshot.source_row_ids, snapshot.column_metadata
-    )
+    return partition_frame(snapshot.to_frame(), snapshot.source_row_ids, snapshot.column_metadata)
 
 
 def _original_group_keys(
@@ -175,9 +169,7 @@ def _original_group_keys(
 ) -> dict[int, tuple[Any, ...]]:
     keys: dict[int, tuple[Any, ...]] = {}
     for position, row_id in enumerate(source_row_ids):
-        keys[row_id] = tuple(
-            _normalized(frame.iloc[position][column]) for column in key_columns
-        )
+        keys[row_id] = tuple(_normalized(frame.iloc[position][column]) for column in key_columns)
     return keys
 
 
@@ -255,9 +247,7 @@ def reassemble_partitions(
         *_role_columns(input_metadata, ColumnRole.GROUP),
         *_role_columns(input_metadata, ColumnRole.REPLICATE),
     )
-    original_keys = _original_group_keys(
-        original_frame, original_source_row_ids, key_columns
-    )
+    original_keys = _original_group_keys(original_frame, original_source_row_ids, key_columns)
     returned_ids: list[int] = []
     metadata_options: list[tuple[ColumnMetadata, ...]] = []
     for partition, outcome in zip(partitions, outcomes, strict=True):
@@ -290,9 +280,7 @@ def reassemble_partitions(
             for position, row_id in enumerate(outcome.source_row_ids):
                 rows_by_id[row_id] = frame.iloc[[position]]
         output_ids = original_source_row_ids
-        output_frame = pd.concat(
-            [rows_by_id[row_id] for row_id in output_ids], ignore_index=True
-        )
+        output_frame = pd.concat([rows_by_id[row_id] for row_id in output_ids], ignore_index=True)
         ordering_policy = "original_source_order"
     else:
         output_ids = tuple(returned_ids)

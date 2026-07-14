@@ -65,9 +65,7 @@ def test_default_registry_contains_exact_deterministic_phase_two_protocol() -> N
         if category is OperationCategory.TRANSFORM
     )
     second_names = tuple(
-        name
-        for category, name in second.entries
-        if category is OperationCategory.TRANSFORM
+        name for category, name in second.entries if category is OperationCategory.TRANSFORM
     )
 
     assert tuple(entry.name for entry in first_entries) == STABLE_NAMES
@@ -113,9 +111,7 @@ def test_grouped_dirty_recipe_runs_complete_immutable_evidence_path() -> None:
     source_bytes = SOURCE_PATH.read_bytes()
     source_mtime = SOURCE_PATH.stat().st_mtime_ns
     result = transform_source(RECIPE_PATH)
-    original_frames = {
-        name: result.stages[name].to_frame() for name in result.stages.names
-    }
+    original_frames = {name: result.stages[name].to_frame() for name in result.stages.names}
 
     assert result.stages.names == (
         "raw",
@@ -138,8 +134,7 @@ def test_grouped_dirty_recipe_runs_complete_immutable_evidence_path() -> None:
     assert [record.row_delta for record in result.records] == [0, 0, 0, 0, 0, 0]
     assert [record.column_delta for record in result.records] == [0, 1, 1, 1, 1, 2]
     assert all(
-        record.input_group_count == record.output_group_count == 2
-        for record in result.records
+        record.input_group_count == record.output_group_count == 2 for record in result.records
     )
     assert all(
         record.input_replicate_count == record.output_replicate_count == 2
@@ -263,9 +258,7 @@ def test_missing_provider_is_rejected_before_parameters_or_source_access(
     mapping["source"]["path"] = "does-not-exist.csv"  # type: ignore[index]
 
     with pytest.raises(UnknownOperationError) as caught:
-        plan_recipe(
-            recipe_bytes(mapping), recipe_directory=tmp_path, registry=registry
-        )
+        plan_recipe(recipe_bytes(mapping), recipe_directory=tmp_path, registry=registry)
 
     assert caught.value.diagnostics[0].code == "OPERATION_PROVIDER_UNAVAILABLE"
     assert not (tmp_path / "does-not-exist.csv").exists()

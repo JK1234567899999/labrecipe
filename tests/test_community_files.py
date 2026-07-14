@@ -80,7 +80,7 @@ def test_contributor_development_conduct_security_and_changelog_contracts() -> N
 
     development = _text("DEVELOPMENT.md")
     for command in (
-        'python3.12 -m venv .venv',
+        "python3.12 -m venv .venv",
         '.venv/bin/python -m pip install -e ".[dev,docs,excel]"',
         ".venv/bin/python -m pytest -q",
         ".venv/bin/python -m ruff check src tests scripts",
@@ -136,9 +136,7 @@ def test_built_sdist_and_wheel_have_intentional_inventories(tmp_path: Path) -> N
 
     with zipfile.ZipFile(wheel) as archive:
         wheel_names = set(archive.namelist())
-        metadata_name = next(
-            name for name in wheel_names if name.endswith(".dist-info/METADATA")
-        )
+        metadata_name = next(name for name in wheel_names if name.endswith(".dist-info/METADATA"))
         metadata = archive.read(metadata_name).decode()
     assert "License-Expression: Apache-2.0" in metadata
     assert "License-File: LICENSE" in metadata
@@ -149,16 +147,11 @@ def test_built_sdist_and_wheel_have_intentional_inventories(tmp_path: Path) -> N
         "labrecipe/resources/labrecipe.mplstyle",
     } <= wheel_names
     assert not any(
-        name.startswith(("tests/", "examples/", "docs/", "scripts/"))
-        for name in wheel_names
+        name.startswith(("tests/", "examples/", "docs/", "scripts/")) for name in wheel_names
     )
 
     with tarfile.open(sdist, "r:gz") as archive:
-        sdist_names = {
-            name.split("/", 1)[1]
-            for name in archive.getnames()
-            if "/" in name
-        }
+        sdist_names = {name.split("/", 1)[1] for name in archive.getnames() if "/" in name}
     assert {
         "pyproject.toml",
         "README.md",

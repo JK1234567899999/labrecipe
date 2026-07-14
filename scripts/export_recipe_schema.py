@@ -42,9 +42,7 @@ def main() -> int:
     output = args.output.resolve(strict=False)
     if args.check:
         if not output.is_file() or output.read_bytes() != expected:
-            parser.error(
-                "recipe schema drift detected; run scripts/export_recipe_schema.py"
-            )
+            parser.error("recipe schema drift detected; run scripts/export_recipe_schema.py")
         return 0
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_bytes(expected)

@@ -100,15 +100,11 @@ def _fail(
     )
 
 
-def _metadata(
-    metadata: tuple[ColumnMetadata, ...], name: str
-) -> ColumnMetadata | None:
+def _metadata(metadata: tuple[ColumnMetadata, ...], name: str) -> ColumnMetadata | None:
     return next((item for item in metadata if item.name == name), None)
 
 
-def _numeric(
-    frame: pd.DataFrame, column: str, context: GroupContext
-) -> np.ndarray:
+def _numeric(frame: pd.DataFrame, column: str, context: GroupContext) -> np.ndarray:
     if column not in frame:
         _fail(
             "NORMALIZE_COLUMN_UNKNOWN",
@@ -231,9 +227,9 @@ def normalize_reference(
         try:
             if not units_compatible(source_unit, scalar_unit):
                 raise pint.errors.DimensionalityError(source_unit, scalar_unit)
-            converted = UNIT_REGISTRY.Quantity(
-                parameters.scalar.magnitude, scalar_unit
-            ).to(source_unit)
+            converted = UNIT_REGISTRY.Quantity(parameters.scalar.magnitude, scalar_unit).to(
+                source_unit
+            )
         except (
             AttributeError,
             TypeError,
@@ -278,9 +274,7 @@ def normalize_reference(
         raw_denominator = _numeric(frame, parameters.reference_column, context)
         try:
             denominator = np.asarray(
-                UNIT_REGISTRY.Quantity(raw_denominator, reference_unit)
-                .to(source_unit)
-                .magnitude,
+                UNIT_REGISTRY.Quantity(raw_denominator, reference_unit).to(source_unit).magnitude,
                 dtype=float,
             )
         except pint.errors.PintError as exc:
@@ -302,18 +296,14 @@ def normalize_reference(
         input_column=parameters.input_column,
         denominator_column=reference_name,
     )
-    near_zero = np.isfinite(denominator) & (
-        np.abs(denominator) <= parameters.zero_tolerance
-    )
+    near_zero = np.isfinite(denominator) & (np.abs(denominator) <= parameters.zero_tolerance)
     if near_zero.any():
         _fail(
             "NORMALIZE_ZERO_DENOMINATOR",
             "Reference denominator is zero or within zero_tolerance.",
             context=context,
             column=(
-                parameters.input_column
-                if parameters.reference == "scalar"
-                else reference_name
+                parameters.input_column if parameters.reference == "scalar" else reference_name
             ),
             details={
                 "zero_tolerance": parameters.zero_tolerance,
@@ -495,29 +485,21 @@ def _reference_schema(
     schema: tuple[ColumnSchema, ...], parameters: BaseModel
 ) -> tuple[ColumnSchema, ...]:
     assert isinstance(parameters, ReferenceNormalizeParams)
-    by_name, source = _schema_source(
-        schema, parameters.input_column, parameters.output_column
-    )
+    by_name, source = _schema_source(schema, parameters.input_column, parameters.output_column)
     source_unit = "dimensionless" if source.unitless else source.unit
     if source_unit is None:
         raise ValueError(f"input column unit is undeclared: {parameters.input_column}")
     if parameters.reference == "scalar":
         assert parameters.scalar is not None
-        reference_unit = (
-            "dimensionless" if parameters.scalar.unitless else parameters.scalar.unit
-        )
+        reference_unit = "dimensionless" if parameters.scalar.unitless else parameters.scalar.unit
     else:
         assert parameters.reference_column is not None
         if parameters.reference_column not in by_name:
-            raise ValueError(
-                f"reference column does not exist: {parameters.reference_column}"
-            )
+            raise ValueError(f"reference column does not exist: {parameters.reference_column}")
         reference = by_name[parameters.reference_column]
         reference_unit = "dimensionless" if reference.unitless else reference.unit
     if reference_unit is None or not units_compatible(source_unit, reference_unit):
-        raise ValueError(
-            f"reference unit {reference_unit!r} is incompatible with {source_unit!r}"
-        )
+        raise ValueError(f"reference unit {reference_unit!r} is incompatible with {source_unit!r}")
     return (*schema, ColumnSchema(parameters.output_column, source.role, None, True))
 
 

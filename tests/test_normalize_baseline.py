@@ -87,9 +87,7 @@ def scalar_params(
 
 def test_scalar_reference_converts_units_and_records_exact_denominator() -> None:
     source = frame([1.0, 2.0])
-    outcome = normalize_reference(
-        source, context(2), scalar_params(), metadata()
-    )
+    outcome = normalize_reference(source, context(2), scalar_params(), metadata())
 
     np.testing.assert_allclose(outcome.to_frame()["normalized"], [2.0, 4.0])
     pd.testing.assert_series_equal(outcome.to_frame()["signal"], source["signal"])
@@ -119,9 +117,7 @@ def test_column_reference_converts_each_denominator_and_is_group_local() -> None
     )
 
     first_outcome = normalize_reference(first, context(2), parameters, metadata())
-    second_outcome = normalize_reference(
-        second, context(2, "B", 201), parameters, metadata()
-    )
+    second_outcome = normalize_reference(second, context(2, "B", 201), parameters, metadata())
 
     np.testing.assert_allclose(first_outcome.to_frame()["normalized"], [1.0, 4.0])
     np.testing.assert_allclose(second_outcome.to_frame()["normalized"], [6.0, 2.0])
@@ -218,9 +214,7 @@ def test_range_propagates_nan_and_rejects_constant_all_missing_and_infinity() ->
         output_max=1.0,
         nan_policy="propagate",
     )
-    outcome = normalize_range(
-        frame([0.0, np.nan, 2.0]), context(3), propagate, metadata()
-    )
+    outcome = normalize_range(frame([0.0, np.nan, 2.0]), context(3), propagate, metadata())
     np.testing.assert_allclose(outcome.to_frame()["scaled"], [0.0, np.nan, 1.0], equal_nan=True)
     assert outcome.masks[0].source_row_ids == (102,)
 
@@ -389,9 +383,7 @@ def rolling_params(
 def test_rolling_quantile_handles_positive_and_negative_peaks_with_exact_edges(
     signal: list[float],
 ) -> None:
-    outcome = rolling_quantile_baseline(
-        frame(signal), context(5), rolling_params(), metadata()
-    )
+    outcome = rolling_quantile_baseline(frame(signal), context(5), rolling_params(), metadata())
     np.testing.assert_allclose(outcome.to_frame()["baseline"], 0.0)
     np.testing.assert_allclose(outcome.to_frame()["corrected"], signal)
     assert [(mask.kind, mask.source_row_ids) for mask in outcome.masks] == [
@@ -442,9 +434,7 @@ def test_grouped_rolling_quantile_equals_separate_partition_execution() -> None:
     partitions = partition_frame(grouped, row_ids, declared)
     parameters = rolling_params()
     outcomes = tuple(
-        rolling_quantile_baseline(
-            partition.to_frame(), partition.context, parameters, declared
-        )
+        rolling_quantile_baseline(partition.to_frame(), partition.context, parameters, declared)
         for partition in partitions
     )
     reassembled = reassemble_partitions(
@@ -480,9 +470,7 @@ def test_rolling_quantile_rejects_nan_under_error_and_infinity_under_propagate()
         ),
     ]:
         with pytest.raises(TransformError) as caught:
-            rolling_quantile_baseline(
-                frame(values), context(3), parameters, metadata()
-            )
+            rolling_quantile_baseline(frame(values), context(3), parameters, metadata())
         assert caught.value.diagnostics[0].code == code
 
 

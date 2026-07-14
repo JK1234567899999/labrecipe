@@ -64,7 +64,9 @@ def test_tsv_defaults_to_tab_and_records_every_parser_fact() -> None:
 
 def test_bom_non_ascii_header_custom_na_and_iso_date(tmp_path: Path) -> None:
     path = tmp_path / "unicode.csv"
-    path.write_bytes("날짜,전류,표본\n2026-01-01,1.0,NA\n2026-01-02,MISSING,01\n".encode("utf-8-sig"))
+    path.write_bytes(
+        "날짜,전류,표본\n2026-01-01,1.0,NA\n2026-01-02,MISSING,01\n".encode("utf-8-sig")
+    )
     parser = ParserConfig(
         encoding="utf-8-sig",
         na_values=("MISSING",),

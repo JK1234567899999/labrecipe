@@ -315,9 +315,7 @@ def _resolve_outputs(
             raise RecipeValidationError(diagnostics=[diagnostic])
         columns: dict[str, NumericTolerance] = dict(stage_overrides)
         floating_candidates = tuple(
-            column.name
-            for column in schema
-            if column.role in {ColumnRole.AXIS, ColumnRole.SIGNAL}
+            column.name for column in schema if column.role in {ColumnRole.AXIS, ColumnRole.SIGNAL}
         )
         for column in floating_candidates:
             if column not in columns and recipe.outputs.default_numeric_tolerance is not None:
@@ -388,8 +386,7 @@ def _resolve_operation_randomness(
             diagnostic = _diagnostic(
                 code="RNG_FACTS_REQUIRED",
                 message=(
-                    "Stochastic operations require declared algorithm, resample, "
-                    "and batch facts."
+                    "Stochastic operations require declared algorithm, resample, and batch facts."
                 ),
                 location=f"{operation.category.value}.{operation.id}.parameters",
                 details={"operation_id": operation.id, "operation": operation.name},

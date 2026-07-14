@@ -204,9 +204,7 @@ def _sampling(
         trend = float(np.nanmedian(differences))
         reset_mask = differences < 0 if trend >= 0 else differences > 0
     reset_count = int(np.sum(reset_mask))
-    reset_locations = _representative_locations(
-        finite.index[1:][reset_mask], location_by_index
-    )
+    reset_locations = _representative_locations(finite.index[1:][reset_mask], location_by_index)
     nonzero = differences != 0
     intervals = np.abs(differences[nonzero])
     interval_indices = finite.index[1:][nonzero]
@@ -435,9 +433,7 @@ def inspect_dataset(
                         details={
                             "gap_factor": policy.gap_factor,
                             "interval_unit": facts.interval_unit,
-                            "source_locations": [
-                                item.as_record() for item in facts.gap_locations
-                            ],
+                            "source_locations": [item.as_record() for item in facts.gap_locations],
                         },
                         hint="Review acquisition continuity before filtering or integration.",
                     )

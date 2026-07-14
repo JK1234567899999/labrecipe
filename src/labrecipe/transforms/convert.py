@@ -72,9 +72,7 @@ def _fail(
     )
 
 
-def _metadata_by_name(
-    metadata: tuple[ColumnMetadata, ...], name: str
-) -> ColumnMetadata | None:
+def _metadata_by_name(metadata: tuple[ColumnMetadata, ...], name: str) -> ColumnMetadata | None:
     return next((item for item in metadata if item.name == name), None)
 
 
@@ -212,14 +210,10 @@ def convert_units(
             dtype=float,
         )
         zero = float(
-            UNIT_REGISTRY.Quantity(0.0, parameters.source_unit)
-            .to(parameters.target_unit)
-            .magnitude
+            UNIT_REGISTRY.Quantity(0.0, parameters.source_unit).to(parameters.target_unit).magnitude
         )
         one = float(
-            UNIT_REGISTRY.Quantity(1.0, parameters.source_unit)
-            .to(parameters.target_unit)
-            .magnitude
+            UNIT_REGISTRY.Quantity(1.0, parameters.source_unit).to(parameters.target_unit).magnitude
         )
     except (TypeError, ValueError, pint.errors.PintError) as exc:
         _fail(

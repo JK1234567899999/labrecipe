@@ -21,9 +21,7 @@ from labrecipe.errors import (
 def complete_files(tmp_path: Path) -> Path:
     (tmp_path / "experiment.csv").write_bytes(SOURCE)
     recipe = tmp_path / "recipe.yaml"
-    recipe.write_bytes(
-        (Path(__file__).parent / "fixtures/recipe-complete.yaml").read_bytes()
-    )
+    recipe.write_bytes((Path(__file__).parent / "fixtures/recipe-complete.yaml").read_bytes())
     return recipe
 
 

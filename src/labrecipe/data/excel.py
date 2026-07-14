@@ -172,9 +172,7 @@ def _preflight_archive(content: bytes, source: XlsxSourceSpec) -> _WorkbookMetad
 
         try:
             workbook_root = ElementTree.fromstring(archive.read("xl/workbook.xml"))
-            relationships_root = ElementTree.fromstring(
-                archive.read("xl/_rels/workbook.xml.rels")
-            )
+            relationships_root = ElementTree.fromstring(archive.read("xl/_rels/workbook.xml.rels"))
         except Exception as exc:
             raise _fail(
                 "XLSX_XML_INVALID",

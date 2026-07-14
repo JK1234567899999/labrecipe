@@ -111,9 +111,7 @@ def _table_policy(
     frame: pd.DataFrame,
 ) -> EquivalencePolicy:
     floating_columns = tuple(
-        str(column)
-        for column in frame.columns
-        if pd.api.types.is_float_dtype(frame[column].dtype)
+        str(column) for column in frame.columns if pd.api.types.is_float_dtype(frame[column].dtype)
     )
     if not floating_columns:
         return EquivalencePolicy(artifact_id=artifact_id, numeric_tolerances={})
@@ -126,10 +124,7 @@ def _table_policy(
             "Declare a default or per-column numeric tolerance in outputs.",
         )
     default = next(iter(source_tolerances.values()))
-    tolerances = {
-        str(column): default
-        for column in floating_columns
-    }
+    tolerances = {str(column): default for column in floating_columns}
     return EquivalencePolicy(artifact_id=artifact_id, numeric_tolerances=tolerances)
 
 
@@ -182,9 +177,7 @@ def _normalized_metrics(result: ScientificRunResult) -> tuple[pd.DataFrame, list
                     "group_json": _json_text(record["group_key"]),
                     "replicate_json": _json_text(record["replicate_key"]),
                     "source_row_ids_json": _json_text(record["source_row_ids"]),
-                    "excluded_source_row_ids_json": _json_text(
-                        record["excluded_source_row_ids"]
-                    ),
+                    "excluded_source_row_ids_json": _json_text(record["excluded_source_row_ids"]),
                     "details_json": _json_text(record["details"]),
                 }
             )
@@ -341,7 +334,9 @@ def assemble_bundle(result: ScientificRunResult) -> BundleAssembly:
                 kind="stage_schema",
                 media_type="application/json",
                 generating_step="source" if stage == "raw" else "transform",
-                generator_id="source" if stage == "raw" else next(
+                generator_id="source"
+                if stage == "raw"
+                else next(
                     record.step_id
                     for record in result.transforms.records
                     if record.output_stage == stage
@@ -370,9 +365,7 @@ def assemble_bundle(result: ScientificRunResult) -> BundleAssembly:
             )
         ]
     )
-    metric_policy = _table_policy(
-        result, "metrics", metric_references[0].stage, metric_frame
-    )
+    metric_policy = _table_policy(result, "metrics", metric_references[0].stage, metric_frame)
     metric_evidence = {"schema": list(metric_frame.columns), "records": metric_records}
     for suffix, media_type, data in (
         ("csv", "text/csv", canonical_csv_bytes(metric_frame)),
@@ -410,9 +403,7 @@ def assemble_bundle(result: ScientificRunResult) -> BundleAssembly:
             key = (analysis.analysis_id, table.name)
             occurrence = table_occurrences.get(key, 0) + 1
             table_occurrences[key] = occurrence
-            result_suffix = (
-                f"--result-{occurrence:04d}" if table_totals[key] > 1 else ""
-            )
+            result_suffix = f"--result-{occurrence:04d}" if table_totals[key] > 1 else ""
             frame = pd.DataFrame([dict(row) for row in table.rows], columns=list(table.columns))
             artifact_id = (
                 f"table:{analysis.analysis_id}:{table.name}"
@@ -429,9 +420,7 @@ def assemble_bundle(result: ScientificRunResult) -> BundleAssembly:
                     stage=analysis.source_stage,
                     lineage_id=analysis.source_lineage_id,
                     columns=analysis.columns,
-                    equivalence=_table_policy(
-                        result, artifact_id, analysis.source_stage, frame
-                    ),
+                    equivalence=_table_policy(result, artifact_id, analysis.source_stage, frame),
                     source_references=(reference,),
                     evidence={
                         "analysis": analysis.as_record(),
@@ -441,9 +430,7 @@ def assemble_bundle(result: ScientificRunResult) -> BundleAssembly:
                 canonical_csv_bytes(frame, columns=table.columns),
             )
 
-    analysis_by_id = {
-        analysis.analysis_id: analysis for analysis in result.analyses.results
-    }
+    analysis_by_id = {analysis.analysis_id: analysis for analysis in result.analyses.results}
     for figure in result.figures.figures:
         safe_figure = _safe_id(figure.spec.id, "figures.id")
         for data_reference in figure.evidence.data_references:
@@ -529,9 +516,7 @@ def assemble_bundle(result: ScientificRunResult) -> BundleAssembly:
             )
 
     diagnostics = ordered_diagnostics(result.diagnostics)
-    diagnostic_evidence = {
-        "diagnostics": [item.as_record() for item in diagnostics]
-    }
+    diagnostic_evidence = {"diagnostics": [item.as_record() for item in diagnostics]}
     add(
         ArtifactSpec(
             id="report.quality",

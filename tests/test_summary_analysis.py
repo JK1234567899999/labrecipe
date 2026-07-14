@@ -66,9 +66,7 @@ def _recipe(
     if groups:
         columns.append({"name": "group", "role": "group", "unitless": True})
     if replicates:
-        columns.append(
-            {"name": "replicate", "role": "replicate", "unitless": True}
-        )
+        columns.append({"name": "replicate", "role": "replicate", "unitless": True})
     return Recipe.model_validate(
         {
             "schema_version": 1,
@@ -97,15 +95,11 @@ def _transformed(
 ) -> TransformRunResult:
     metadata = [
         ColumnMetadata("time", ColumnRole.AXIS, str(frame["time"].dtype), "s", False),
-        ColumnMetadata(
-            "signal", ColumnRole.SIGNAL, str(frame["signal"].dtype), "V", False
-        ),
+        ColumnMetadata("signal", ColumnRole.SIGNAL, str(frame["signal"].dtype), "V", False),
     ]
     if groups:
         metadata.append(
-            ColumnMetadata(
-                "group", ColumnRole.GROUP, str(frame["group"].dtype), None, True
-            )
+            ColumnMetadata("group", ColumnRole.GROUP, str(frame["group"].dtype), None, True)
         )
     if replicates:
         metadata.append(
@@ -118,9 +112,7 @@ def _transformed(
             )
         )
     ids = tuple(range(1, len(frame) + 1)) if row_ids is None else row_ids
-    snapshot = FrameSnapshot(
-        "raw", "summary-lineage", frame, ids, tuple(metadata), masks
-    )
+    snapshot = FrameSnapshot("raw", "summary-lineage", frame, ids, tuple(metadata), masks)
     return TransformRunResult(StageStore(snapshot), (), (), "raw")
 
 
@@ -158,9 +150,7 @@ def _records(result) -> dict[str, object]:
 
 
 def test_exact_scalar_extrema_area_gradient_values_and_units() -> None:
-    frame = pd.DataFrame(
-        {"time": [0.0, 1.0, 2.0, 3.0], "signal": [1.0, 2.0, 3.0, 4.0]}
-    )
+    frame = pd.DataFrame({"time": [0.0, 1.0, 2.0, 3.0], "signal": [1.0, 2.0, 3.0, 4.0]})
     parameters = _parameters(
         metrics=[
             "count",
@@ -222,18 +212,14 @@ def test_every_quantile_method_has_a_known_result(method: str, expected: float) 
     frame = pd.DataFrame({"time": [0.0, 1.0], "signal": [0.0, 10.0]})
     result = _run(
         frame,
-        _parameters(
-            metrics=["quantiles"], quantiles=[0.25], quantile_method=method
-        ),
+        _parameters(metrics=["quantiles"], quantiles=[0.25], quantile_method=method),
     )
     record = result.results[0].records[0]
     assert record.value == expected
     assert record.details["quantile_method"] == method
 
 
-@pytest.mark.parametrize(
-    ("scale", "expected"), [("raw", 1.0), ("normal", 1.4826)]
-)
+@pytest.mark.parametrize(("scale", "expected"), [("raw", 1.0), ("normal", 1.4826)])
 def test_both_mad_scales_are_explicit(scale: str, expected: float) -> None:
     frame = pd.DataFrame({"time": [0.0, 1.0, 2.0], "signal": [0.0, 1.0, 10.0]})
     result = _run(frame, _parameters(axis=None, metrics=["mad"], mad_scale=scale))
@@ -265,9 +251,7 @@ def test_missing_exclusion_records_exact_ids_and_segments_without_bridging() -> 
 
 
 def test_gap_error_rejects_internal_missing_before_calculus() -> None:
-    frame = pd.DataFrame(
-        {"time": [0.0, 1.0, 2.0, 3.0], "signal": [0.0, 1.0, np.nan, 3.0]}
-    )
+    frame = pd.DataFrame({"time": [0.0, 1.0, 2.0, 3.0], "signal": [0.0, 1.0, np.nan, 3.0]})
     with pytest.raises(AnalysisError) as caught:
         _run(
             frame,
@@ -277,9 +261,7 @@ def test_gap_error_rejects_internal_missing_before_calculus() -> None:
 
 
 def test_acquisition_gap_is_segmented_and_records_boundary_rows() -> None:
-    frame = pd.DataFrame(
-        {"time": [0.0, 1.0, 10.0, 11.0], "signal": [1.0, 1.0, 1.0, 1.0]}
-    )
+    frame = pd.DataFrame({"time": [0.0, 1.0, 10.0, 11.0], "signal": [1.0, 1.0, 1.0, 1.0]})
     segmented = _run(
         frame,
         _parameters(metrics=["area"], gap_policy="segment"),
@@ -301,9 +283,7 @@ def test_acquisition_gap_is_segmented_and_records_boundary_rows() -> None:
 
 
 def test_transform_excluded_rows_are_segment_boundaries_after_filtering() -> None:
-    frame = pd.DataFrame(
-        {"time": [0.0, 1.0, 3.0, 4.0], "signal": [0.0, 1.0, 3.0, 4.0]}
-    )
+    frame = pd.DataFrame({"time": [0.0, 1.0, 3.0, 4.0], "signal": [0.0, 1.0, 3.0, 4.0]})
     result = _run(
         frame,
         _parameters(metrics=["area"], missing_policy="exclude", gap_policy="segment"),
@@ -325,9 +305,7 @@ def test_transform_excluded_rows_are_segment_boundaries_after_filtering() -> Non
         ([0.0, 2.0, 1.0], "SUMMARY_AXIS_NONMONOTONIC"),
     ],
 )
-def test_duplicate_and_nonmonotonic_axes_have_stable_codes(
-    axis: list[float], code: str
-) -> None:
+def test_duplicate_and_nonmonotonic_axes_have_stable_codes(axis: list[float], code: str) -> None:
     frame = pd.DataFrame({"time": axis, "signal": [0.0, 1.0, 2.0]})
     with pytest.raises(AnalysisError) as caught:
         _run(frame, _parameters(metrics=["gradient"], gap_policy="segment"))
@@ -335,15 +313,11 @@ def test_duplicate_and_nonmonotonic_axes_have_stable_codes(
 
 
 def test_too_short_gradient_segment_has_stable_code() -> None:
-    frame = pd.DataFrame(
-        {"time": [0.0, 1.0, 2.0], "signal": [0.0, np.nan, 2.0]}
-    )
+    frame = pd.DataFrame({"time": [0.0, 1.0, 2.0], "signal": [0.0, np.nan, 2.0]})
     with pytest.raises(AnalysisError) as caught:
         _run(
             frame,
-            _parameters(
-                metrics=["gradient"], missing_policy="exclude", gap_policy="segment"
-            ),
+            _parameters(metrics=["gradient"], missing_policy="exclude", gap_policy="segment"),
         )
     assert caught.value.diagnostics[0].code == "SUMMARY_SEGMENT_TOO_SHORT"
 
@@ -358,9 +332,7 @@ def test_interleaved_groups_remain_independent_for_gradient() -> None:
     )
     result = _run(
         frame,
-        _parameters(
-            metrics=["gradient"], gap_policy="segment", group_columns=["group"]
-        ),
+        _parameters(metrics=["gradient"], gap_policy="segment", group_columns=["group"]),
         groups=True,
     )
 
@@ -371,9 +343,7 @@ def test_interleaved_groups_remain_independent_for_gradient() -> None:
     assert result.results[1].records[0].value == (0.0, 0.0, 0.0)
 
 
-@pytest.mark.parametrize(
-    ("reducer", "expected"), [("mean", 5.0), ("median", 5.0)]
-)
+@pytest.mark.parametrize(("reducer", "expected"), [("mean", 5.0), ("median", 5.0)])
 def test_replicate_first_aggregation_uses_replicate_n_not_row_n(
     reducer: str, expected: float
 ) -> None:
@@ -413,9 +383,7 @@ def test_replicate_first_aggregation_uses_replicate_n_not_row_n(
     ("dispersion", "expected"),
     [("mad_raw", 5.0), ("mad_normal", 7.413)],
 )
-def test_replicate_dispersion_choices_are_known(
-    dispersion: str, expected: float
-) -> None:
+def test_replicate_dispersion_choices_are_known(dispersion: str, expected: float) -> None:
     frame = pd.DataFrame(
         {
             "time": [0.0, 0.0],
@@ -438,6 +406,4 @@ def test_replicate_dispersion_choices_are_known(
         groups=True,
         replicates=True,
     )
-    assert result.results[0].records[0].details["group_dispersion_value"] == pytest.approx(
-        expected
-    )
+    assert result.results[0].records[0].details["group_dispersion_value"] == pytest.approx(expected)

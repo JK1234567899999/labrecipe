@@ -283,11 +283,7 @@ def _disk_payloads(root: Path, paths: Sequence[str]) -> dict[str, bytes]:
 
 
 def _actual_files(root: Path) -> set[str]:
-    return {
-        path.relative_to(root).as_posix()
-        for path in root.rglob("*")
-        if path.is_file()
-    }
+    return {path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file()}
 
 
 def _renameat2_no_replace(source: Path, target: Path) -> None:

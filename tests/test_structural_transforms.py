@@ -163,9 +163,7 @@ def test_rename_preserves_values_roles_units_and_compatible_reference() -> None:
         }
     )
     declared = list(metadata())
-    declared[0] = ColumnMetadata(
-        "time", ColumnRole.AXIS, "float64", "s", False, "signal"
-    )
+    declared[0] = ColumnMetadata("time", ColumnRole.AXIS, "float64", "s", False, "signal")
     outcome = rename_columns(
         frame,
         context((51, 52)),
@@ -217,9 +215,7 @@ def test_invalid_structural_parameters_and_schema_fail_before_publication() -> N
     with pytest.raises(ValidationError, match="ascending"):
         SortParams(keys=("time", "signal"), ascending=(True,))
     with pytest.raises(ValidationError, match="Extra inputs"):
-        DuplicateParams.model_validate(
-            {"subset": ("time",), "policy": "flag", "aggregate": "mean"}
-        )
+        DuplicateParams.model_validate({"subset": ("time",), "policy": "flag", "aggregate": "mean"})
     with pytest.raises(ValidationError, match="unique"):
         RenameParams(mapping={"time": "x", "signal": "x"})
 
@@ -259,9 +255,7 @@ def structural_dataset() -> LoadedDataset:
             "time": [2.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0],
             "signal": [20.0, 100.0, 10.0, 101.0, 11.0, 50.0, 0.0],
             "tag": pd.Series(["a", "b", "c", "d", "e", "f", "g"], dtype="string"),
-            "group": pd.Series(
-                ["A", "B", "A", "B", "A", None, "A"], dtype="string"
-            ),
+            "group": pd.Series(["A", "B", "A", "B", "A", None, "A"], dtype="string"),
         }
     )
     parser = ParserFacts(

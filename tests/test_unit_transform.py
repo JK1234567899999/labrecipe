@@ -36,11 +36,7 @@ def metadata(
     unitless: bool = False,
     dtype: str = "float64",
 ) -> tuple[ColumnMetadata, ...]:
-    return (
-        ColumnMetadata(
-            "current", ColumnRole.SIGNAL, dtype, source_unit, unitless
-        ),
-    )
+    return (ColumnMetadata("current", ColumnRole.SIGNAL, dtype, source_unit, unitless),)
 
 
 def dataset_metadata() -> tuple[ColumnMetadata, ...]:
@@ -293,9 +289,7 @@ def recipe_with_conversion(*, target_unit: str) -> Recipe:
 
 
 def unit_dataset() -> LoadedDataset:
-    frame = pd.DataFrame(
-        {"time": [0.0, 1.0, 2.0], "current": [0.0, 500.0, 1000.0]}
-    )
+    frame = pd.DataFrame({"time": [0.0, 1.0, 2.0], "current": [0.0, 500.0, 1000.0]})
     parser = ParserFacts(
         format="csv",
         encoding="utf-8",

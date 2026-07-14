@@ -225,9 +225,10 @@ def test_xlsx_formula_policies_never_execute_and_require_cache(tmp_path: Path) -
     assert error_code(xlsx_source(path=path.name, range="A1:C2"), path) == (
         "XLSX_FORMULA_DISALLOWED"
     )
-    assert error_code(
-        xlsx_source(path=path.name, range="A1:C2", formula_policy="cached_value"), path
-    ) == "XLSX_FORMULA_CACHE_MISSING"
+    assert (
+        error_code(xlsx_source(path=path.name, range="A1:C2", formula_policy="cached_value"), path)
+        == "XLSX_FORMULA_CACHE_MISSING"
+    )
 
     def add_cache(value: bytes) -> bytes:
         return value.replace(b"<f>1+2</f><v />", b"<f>1+2</f><v>3</v>")
@@ -261,9 +262,7 @@ def test_xlsx_merged_policies_never_propagate_anchor(tmp_path: Path) -> None:
     )
     assert loaded.frame.loc[0, "time"] == 0
     assert pd.isna(loaded.frame.loc[1, "time"])
-    assert [item.code for item in loaded.parser_facts.findings] == [
-        "XLSX_MERGED_CELLS_BLANKED"
-    ]
+    assert [item.code for item in loaded.parser_facts.findings] == ["XLSX_MERGED_CELLS_BLANKED"]
 
 
 def test_xlsx_hidden_sheet_rows_columns_and_truncation_are_diagnosed(
@@ -326,9 +325,10 @@ def test_xlsx_encrypted_member_and_worksheet_dimensions_have_stable_codes(
     assert error_code(xlsx_source(path=path.name), path) == "XLSX_ZIP_ENCRYPTED"
 
     write_workbook(path)
-    assert error_code(
-        xlsx_source(path=path.name, range="A1:C2", max_rows=2, max_cells=6), path
-    ) == "XLSX_WORKSHEET_DIMENSION_LIMIT"
+    assert (
+        error_code(xlsx_source(path=path.name, range="A1:C2", max_rows=2, max_cells=6), path)
+        == "XLSX_WORKSHEET_DIMENSION_LIMIT"
+    )
 
 
 def test_xlsx_loaded_dataset_uses_same_validation_and_inspection_path_as_csv(
@@ -337,24 +337,18 @@ def test_xlsx_loaded_dataset_uses_same_validation_and_inspection_path_as_csv(
     workbook_path = tmp_path / "equivalent.xlsx"
     write_workbook(workbook_path)
     csv_path = tmp_path / "equivalent.csv"
-    csv_path.write_text(
-        "time,signal,sample\n0,1,a\n1,2,b\n2,3,c\n", encoding="utf-8"
-    )
-    columns = tuple(
-        ColumnSpec.model_validate(item)
-        for item in xlsx_mapping()["columns"]
-    )
+    csv_path.write_text("time,signal,sample\n0,1,a\n1,2,b\n2,3,c\n", encoding="utf-8")
+    columns = tuple(ColumnSpec.model_validate(item) for item in xlsx_mapping()["columns"])
     xlsx_loaded = validate_columns(
         load_source(xlsx_source(path=workbook_path.name), workbook_path), columns
     )
     csv_recipe = Recipe.model_validate(
         {**xlsx_mapping(), "source": {"path": csv_path.name, "format": "csv"}}
     )
-    csv_loaded = validate_columns(
-        load_source(csv_recipe.source, csv_path), columns
-    )
+    csv_loaded = validate_columns(load_source(csv_recipe.source, csv_path), columns)
 
     assert xlsx_loaded.frame.equals(csv_loaded.frame)
-    assert inspect_dataset(xlsx_loaded, ValidationPolicy()).as_record() == inspect_dataset(
-        csv_loaded, ValidationPolicy()
-    ).as_record()
+    assert (
+        inspect_dataset(xlsx_loaded, ValidationPolicy()).as_record()
+        == inspect_dataset(csv_loaded, ValidationPolicy()).as_record()
+    )

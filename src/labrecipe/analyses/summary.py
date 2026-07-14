@@ -97,9 +97,7 @@ class SummaryParams(BaseModel):
             if not self.replicate_columns:
                 raise ValueError("replicate aggregation requires replicate columns")
             if self.replicate_reducer is None or self.group_dispersion is None:
-                raise ValueError(
-                    "replicate aggregation requires a reducer and group dispersion"
-                )
+                raise ValueError("replicate aggregation requires a reducer and group dispersion")
         elif self.replicate_reducer is not None or self.group_dispersion is not None:
             raise ValueError("row aggregation must not declare replicate reducers")
         return self
@@ -155,9 +153,7 @@ def _diagnostic(
         details={
             "analysis_id": invocation.spec.id,
             "group": {} if partition is None else dict(partition.context.group_labels),
-            "replicate": (
-                {} if partition is None else dict(partition.context.replicate_labels)
-            ),
+            "replicate": ({} if partition is None else dict(partition.context.replicate_labels)),
             **dict(details),
         },
         hint="Correct summary policies, grouping, units, or method-specific input data.",
@@ -383,24 +379,18 @@ def _metric_values(
             )
         elif metric == "min":
             metric_values.append(
-                _MetricValue(
-                    "min", float(np.min(valid_signal)), signal_unit_text, common_details
-                )
+                _MetricValue("min", float(np.min(valid_signal)), signal_unit_text, common_details)
             )
         elif metric == "max":
             metric_values.append(
-                _MetricValue(
-                    "max", float(np.max(valid_signal)), signal_unit_text, common_details
-                )
+                _MetricValue("max", float(np.max(valid_signal)), signal_unit_text, common_details)
             )
         elif metric == "range":
             value = float(np.max(valid_signal) - np.min(valid_signal))
             metric_values.append(_MetricValue("range", value, signal_unit_text, common_details))
         elif metric == "mean":
             metric_values.append(
-                _MetricValue(
-                    "mean", float(np.mean(valid_signal)), signal_unit_text, common_details
-                )
+                _MetricValue("mean", float(np.mean(valid_signal)), signal_unit_text, common_details)
             )
         elif metric == "median":
             metric_values.append(
@@ -487,9 +477,7 @@ def _metric_values(
                 float(np.trapezoid(signal_values[segment], axis_values[segment]))
                 for segment in segments
             ]
-            area_unit = _derived_unit(
-                signal_unit, axis_unit, "multiply", invocation, partition
-            )
+            area_unit = _derived_unit(signal_unit, axis_unit, "multiply", invocation, partition)
             metric_values.append(
                 _MetricValue(
                     "area",
@@ -522,9 +510,7 @@ def _metric_values(
                             "segment": segment_index,
                         }
                     )
-            gradient_unit = _derived_unit(
-                signal_unit, axis_unit, "divide", invocation, partition
-            )
+            gradient_unit = _derived_unit(signal_unit, axis_unit, "divide", invocation, partition)
             metric_values.append(
                 _MetricValue(
                     "gradient",
@@ -719,9 +705,7 @@ def _record(
             "axis calculus is segment-local",
         ),
         diagnostic_codes=calculation.diagnostic_codes,
-        group_key=(
-            partition.context.group_labels if group_key is None else group_key
-        ),
+        group_key=(partition.context.group_labels if group_key is None else group_key),
         replicate_key=(
             partition.context.replicate_labels if replicate_key is None else replicate_key
         ),
@@ -743,9 +727,7 @@ def _row_results(
     metadata = _metadata(snapshot)
     for partition in partitions:
         for signal in parameters.signals:
-            calculation = _calculate_signal(
-                snapshot, partition, signal, parameters, invocation
-            )
+            calculation = _calculate_signal(snapshot, partition, signal, parameters, invocation)
             records = tuple(
                 _record(
                     calculation,
@@ -891,8 +873,7 @@ def _replicate_results(
                     "group_dispersion_value": dispersion,
                     "replicate_values": replicate_values.tolist(),
                     "replicate_keys": [
-                        dict(partition.context.replicate_labels)
-                        for partition in group_partitions
+                        dict(partition.context.replicate_labels) for partition in group_partitions
                     ],
                     "contributing_row_count": combined.contributing_row_count,
                 }
@@ -918,9 +899,7 @@ def _replicate_results(
             )
             excluded_ids = tuple(
                 dict.fromkeys(
-                    row_id
-                    for item in calculations
-                    for row_id in item.excluded_source_row_ids
+                    row_id for item in calculations for row_id in item.excluded_source_row_ids
                 )
             )
             codes = tuple(
@@ -968,9 +947,7 @@ def summary_analysis(
         item.name for item in snapshot.column_metadata if item.role is ColumnRole.GROUP
     )
     declared_replicates = tuple(
-        item.name
-        for item in snapshot.column_metadata
-        if item.role is ColumnRole.REPLICATE
+        item.name for item in snapshot.column_metadata if item.role is ColumnRole.REPLICATE
     )
     if parameters.group_columns != declared_groups:
         _fail(

@@ -47,9 +47,7 @@ def _diagnostic(code: str, message: str, location: str, hint: str) -> Diagnostic
 
 
 def _fail(code: str, message: str, location: str, hint: str) -> None:
-    raise SerializationError(
-        diagnostics=[_diagnostic(code, message, location, hint)]
-    )
+    raise SerializationError(diagnostics=[_diagnostic(code, message, location, hint)])
 
 
 class FrozenRecord(BaseModel):
@@ -323,9 +321,7 @@ def _reference(
     lineage_id: str,
     columns: Sequence[str],
 ) -> StageReference:
-    metadata_by_name = {
-        item.name: item for item in result.transforms.stages[stage].column_metadata
-    }
+    metadata_by_name = {item.name: item for item in result.transforms.stages[stage].column_metadata}
     return StageReference(
         stage=stage,
         lineage_id=lineage_id,
@@ -456,9 +452,7 @@ def _steps(result: ScientificRunResult) -> tuple[StepProvenance, ...]:
         )
     for figure in result.figures.figures:
         operation = planned.get(figure.spec.id)
-        analysis_by_id = {
-            item.analysis_id: item for item in result.analyses.results
-        }
+        analysis_by_id = {item.analysis_id: item for item in result.analyses.results}
         dependencies = tuple(
             dict.fromkeys(
                 item.analysis_id
@@ -539,9 +533,7 @@ def _validate_expected(
     records = {item.id: item for item in artifacts}
     for spec in expected:
         record = records[spec.id]
-        actual = record.model_dump(
-            mode="json", exclude={"byte_size", "sha256"}, exclude_none=False
-        )
+        actual = record.model_dump(mode="json", exclude={"byte_size", "sha256"}, exclude_none=False)
         if actual != spec.model_dump(mode="json", exclude_none=False):
             _fail(
                 "MANIFEST_ARTIFACT_SPEC_MISMATCH",

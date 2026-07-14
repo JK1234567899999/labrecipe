@@ -141,9 +141,7 @@ def test_missing_optional_provider_fails_with_install_hint_before_io() -> None:
         ),
     ],
 )
-def test_invalid_stage_references_are_deterministic(
-    body: str, code: str, location: str
-) -> None:
+def test_invalid_stage_references_are_deterministic(body: str, code: str, location: str) -> None:
     document = load_recipe_bytes(recipe_bytes(body))
 
     with pytest.raises(RecipeValidationError) as caught:
@@ -195,12 +193,8 @@ def test_provider_version_changes_complete_resolved_identity() -> None:
 """
         )
     )
-    old = OperationRegistry(
-        [RegistryEntry(OperationCategory.TRANSFORM, "rolling", version="1.0")]
-    )
-    new = OperationRegistry(
-        [RegistryEntry(OperationCategory.TRANSFORM, "rolling", version="1.1")]
-    )
+    old = OperationRegistry([RegistryEntry(OperationCategory.TRANSFORM, "rolling", version="1.0")])
+    new = OperationRegistry([RegistryEntry(OperationCategory.TRANSFORM, "rolling", version="1.1")])
 
     old_plan = plan_recipe(document, registry=old)
     new_plan = plan_recipe(document, registry=new)

@@ -149,9 +149,7 @@ def test_filter_and_reorder_reassembly_retain_ids_and_report_ordering() -> None:
         ("count", "TRANSFORM_ROW_COUNT_UNDECLARED"),
     ],
 )
-def test_group_reassembly_rejects_invalid_partition_outcomes(
-    mutation: str, code: str
-) -> None:
+def test_group_reassembly_rejects_invalid_partition_outcomes(mutation: str, code: str) -> None:
     frame = grouped_frame()
     row_ids = (101, 102, 103, 104, 105)
     partitions = partition_frame(frame, row_ids, grouped_metadata())
@@ -436,9 +434,7 @@ def test_central_window_runner_equals_separate_group_execution() -> None:
     )
     expected = reassemble_partitions(
         original_frame=dataset.frame,
-        original_source_row_ids=tuple(
-            item.logical_record for item in dataset.source_locations
-        ),
+        original_source_row_ids=tuple(item.logical_record for item in dataset.source_locations),
         input_metadata=dataset.column_metadata,
         partitions=partitions,
         outcomes=separate,

@@ -24,9 +24,7 @@ def load_recipe(
 ) -> RecipeDocument:
     return cast(
         RecipeDocument,
-        _engine.execute(
-            EngineRequest(ExecutionMode.VALIDATE, submitted, recipe_directory)
-        ),
+        _engine.execute(EngineRequest(ExecutionMode.VALIDATE, submitted, recipe_directory)),
     )
 
 

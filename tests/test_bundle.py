@@ -15,9 +15,7 @@ from labrecipe.errors import InventoryError
 
 
 def scientific_result(tmp_path: Path):
-    (tmp_path / "data.csv").write_text(
-        "time,signal\n0,0\n1,1\n2,2\n3,3\n", encoding="utf-8"
-    )
+    (tmp_path / "data.csv").write_text("time,signal\n0,0\n1,1\n2,2\n3,3\n", encoding="utf-8")
     recipe = {
         "schema_version": 1,
         "source": {"path": "data.csv", "format": "csv"},
@@ -107,16 +105,20 @@ def test_bundle_has_exact_ordered_inventory_and_evidence(tmp_path: Path) -> None
         "time": [False] * 4,
     }
     metrics = json.loads(payloads["tables/metrics.json"])["records"]
-    assert metrics and {
-        "source_stage",
-        "source_lineage_id",
-        "columns",
-        "units",
-        "effective_n",
-        "assumptions",
-        "diagnostic_codes",
-        "source_row_ids",
-    } <= metrics[0].keys()
+    assert (
+        metrics
+        and {
+            "source_stage",
+            "source_lineage_id",
+            "columns",
+            "units",
+            "effective_n",
+            "assumptions",
+            "diagnostic_codes",
+            "source_row_ids",
+        }
+        <= metrics[0].keys()
+    )
     figure = result.figures.figures[0]
     assert payloads["figures/dist_plot.png"] == figure.assets[0].data
     figure_spec = next(item for item in bundle.specs if item.kind == "figure")
@@ -144,18 +146,14 @@ def test_bundle_rejects_unsafe_and_colliding_table_ids(tmp_path: Path) -> None:
 
     unsafe = replace(analysis, tables=(replace(table, name="../escape"),))
     with pytest.raises(InventoryError, match="not safe"):
-        assemble_bundle(
-            replace(result, analyses=replace(result.analyses, results=(unsafe,)))
-        )
+        assemble_bundle(replace(result, analyses=replace(result.analyses, results=(unsafe,))))
 
     colliding = replace(
         analysis,
         tables=(table, replace(table, name=table.name.upper())),
     )
     with pytest.raises(InventoryError, match="collide"):
-        assemble_bundle(
-            replace(result, analyses=replace(result.analyses, results=(colliding,)))
-        )
+        assemble_bundle(replace(result, analyses=replace(result.analyses, results=(colliding,))))
 
 
 def test_bundle_rejects_missing_figure_asset(tmp_path: Path) -> None:
