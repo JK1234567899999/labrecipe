@@ -14,17 +14,17 @@
 
 ### Recipe Contract
 
-- [ ] **REC-01**: 사용자는 `schema_version`이 있는 YAML recipe에서 source, column roles, units, validation, transforms, analyses, figures와 outputs를 선언할 수 있다.
-- [ ] **REC-02**: 시스템은 안전한 YAML loader와 strict typed schema를 사용하여 duplicate/unknown key, 잘못된 type, 중복 step ID와 실행 가능한 YAML tag 또는 expression을 거부한다.
-- [ ] **REC-03**: 시스템은 사용자가 제출한 recipe bytes와 모든 default·provider·parameter가 명시된 immutable resolved recipe를 각각 보존하고 hash한다.
-- [ ] **REC-04**: 시스템은 operation, column, stage, analysis와 figure reference 및 optional dependency를 실행 전에 검증하고, 오류 위치와 수정 힌트를 제공한다.
+- [x] **REC-01**: 사용자는 `schema_version`이 있는 YAML recipe에서 source, column roles, units, validation, transforms, analyses, figures와 outputs를 선언할 수 있다.
+- [x] **REC-02**: 시스템은 안전한 YAML loader와 strict typed schema를 사용하여 duplicate/unknown key, 잘못된 type, 중복 step ID와 실행 가능한 YAML tag 또는 expression을 거부한다.
+- [x] **REC-03**: 시스템은 사용자가 제출한 recipe bytes와 모든 default·provider·parameter가 명시된 immutable resolved recipe를 각각 보존하고 hash한다.
+- [x] **REC-04**: 시스템은 operation, column, stage, analysis와 figure reference 및 optional dependency를 실행 전에 검증하고, 오류 위치와 수정 힌트를 제공한다.
 
 ### Data Quality and Units
 
 - [ ] **QUAL-01**: 사용자는 axis, signal, group, replicate, metadata/ignored column 역할과 각 물리 단위를 명시할 수 있으며, unitless column도 명시적으로 선언한다.
 - [ ] **QUAL-02**: 시스템은 허용되는 단위 변환과 derived unit을 Pint로 검증하고, incompatible 또는 암묵적 차원 변환을 실행 전에 차단한다.
 - [ ] **QUAL-03**: 사용자는 전체 및 group별 shape, dtype/coercion, missing/non-finite 값, duplicate row/axis, monotonicity, sampling interval·jitter·gap, constant column과 최소 관측치 진단을 볼 수 있다.
-- [ ] **QUAL-04**: 모든 진단은 stable code, severity, stage, count, affected column/group, 대표 위치와 hint를 가진 JSON record와 사람이 읽는 보고서로 제공된다.
+- [x] **QUAL-04**: 모든 진단은 stable code, severity, stage, count, affected column/group, 대표 위치와 hint를 가진 JSON record와 사람이 읽는 보고서로 제공된다.
 - [ ] **QUAL-05**: 자동 점검은 데이터를 자동 수정하지 않으며, 사용자는 stable diagnostic code를 기준으로 warning을 error로 승격할 수 있다.
 
 ### Transform Pipeline
@@ -116,14 +116,14 @@ Every v1 requirement is owned by exactly one roadmap phase.
 | ING-02 | Phase 4 | Pending |
 | ING-03 | Phase 1 | Pending |
 | ING-04 | Phase 1 | Pending |
-| REC-01 | Phase 1 | Pending |
-| REC-02 | Phase 1 | Pending |
-| REC-03 | Phase 1 | Pending |
-| REC-04 | Phase 1 | Pending |
+| REC-01 | Phase 1 | Complete |
+| REC-02 | Phase 1 | Complete |
+| REC-03 | Phase 1 | Complete |
+| REC-04 | Phase 1 | Complete |
 | QUAL-01 | Phase 1 | Pending |
 | QUAL-02 | Phase 1 | Pending |
 | QUAL-03 | Phase 1 | Pending |
-| QUAL-04 | Phase 1 | Pending |
+| QUAL-04 | Phase 1 | Complete |
 | QUAL-05 | Phase 1 | Pending |
 | TRN-01 | Phase 2 | Pending |
 | TRN-02 | Phase 2 | Pending |

@@ -30,7 +30,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. User can load an explicitly configured CSV or TSV while the system preserves the original bytes, records their SHA-256 and size before parsing, and reports the parser facts actually used.
   3. Unsafe, ambiguous, or invalid recipes and incompatible unit relationships fail before execution with a precise location and actionable hint.
   4. User can review whole-dataset and per-group quality findings as stable structured diagnostics and a readable report, with selected warning codes promotable to errors and no automatic data repair.
-**Plans**: TBD
+**Plans**: 3 plans
 
 ### Phase 2: Scientific Transform Engine and Lineage
 **Goal**: Turn inspected data into auditable derived stages through explicit, group-safe scientific preprocessing without mutating raw or prior stages.
@@ -88,7 +88,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Package, Recipe, and Input Contract | 0/TBD | Not started | - |
+| 1. Package, Recipe, and Input Contract | 1/3 | In Progress | - |
 | 2. Scientific Transform Engine and Lineage | 0/TBD | Not started | - |
 | 3. Analysis and Evidence-Bearing Visualization | 0/TBD | Not started | - |
 | 4. Deterministic Evidence Bundle and User Surfaces | 0/TBD | Not started | - |
