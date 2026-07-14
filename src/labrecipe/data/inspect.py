@@ -10,7 +10,7 @@ import pandas as pd
 
 from ..diagnostics import Diagnostic, DiagnosticSeverity, promote_warnings
 from ..recipe.models import ColumnRole, ValidationPolicy
-from .models import LoadedDataset
+from .models import LoadedDataset, SourceLocation
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,8 +43,14 @@ class SamplingFacts:
     duplicate_count: int
     reset_count: int
     median_interval: float | None
+    interval_unit: str
     interval_mad: float | None
+    irregular_count: int
     gap_count: int
+    duplicate_locations: tuple[SourceLocation, ...]
+    reset_locations: tuple[SourceLocation, ...]
+    irregular_locations: tuple[SourceLocation, ...]
+    gap_locations: tuple[SourceLocation, ...]
 
     def as_record(self) -> dict[str, Any]:
         return {
@@ -56,8 +62,14 @@ class SamplingFacts:
             "duplicate_count": self.duplicate_count,
             "reset_count": self.reset_count,
             "median_interval": self.median_interval,
+            "interval_unit": self.interval_unit,
             "interval_mad": self.interval_mad,
+            "irregular_count": self.irregular_count,
             "gap_count": self.gap_count,
+            "duplicate_locations": [item.as_record() for item in self.duplicate_locations],
+            "reset_locations": [item.as_record() for item in self.reset_locations],
+            "irregular_locations": [item.as_record() for item in self.irregular_locations],
+            "gap_locations": [item.as_record() for item in self.gap_locations],
         }
 
 
@@ -102,9 +114,27 @@ def _warning(
     )
 
 
-def _source_rows(dataset: LoadedDataset, mask: pd.Series, limit: int = 5) -> list[int]:
+def _source_locations(
+    dataset: LoadedDataset, mask: pd.Series, limit: int = 5
+) -> list[SourceLocation]:
     positions = np.flatnonzero(mask.to_numpy())[:limit]
-    return [dataset.source_rows[int(position)] for position in positions]
+    return [dataset.source_locations[int(position)] for position in positions]
+
+
+def _location_details(locations: list[SourceLocation]) -> dict[str, Any]:
+    return {
+        "source_rows": [item.physical_start_line for item in locations],
+        "source_locations": [item.as_record() for item in locations],
+    }
+
+
+def _representative_locations(
+    indices: pd.Index,
+    location_by_index: dict[Any, SourceLocation],
+    *,
+    limit: int = 5,
+) -> tuple[SourceLocation, ...]:
+    return tuple(location_by_index[index] for index in indices[:limit])
 
 
 def _group_label(names: tuple[str, ...], key: Any) -> tuple[tuple[str, str], ...]:
@@ -119,34 +149,81 @@ def _sampling(
     frame: pd.DataFrame,
     *,
     axis: str,
+    interval_unit: str,
     group: tuple[tuple[str, str], ...],
     gap_factor: float,
+    location_by_index: dict[Any, SourceLocation],
 ) -> SamplingFacts:
-    series = pd.to_numeric(frame[axis], errors="coerce")
-    finite = series[np.isfinite(series.to_numpy(dtype=float, na_value=np.nan))]
-    values = finite.to_numpy(dtype=float)
+    source = frame[axis]
+    if pd.api.types.is_datetime64_any_dtype(source):
+        finite = source[source.notna()]
+        nanoseconds = np.asarray([pd.Timestamp(value).value for value in finite], dtype=np.int64)
+        values = (
+            (nanoseconds - nanoseconds[0]) / 1_000_000_000
+            if nanoseconds.size
+            else np.asarray([], dtype=float)
+        )
+    else:
+        numeric = pd.to_numeric(source, errors="coerce")
+        finite = numeric[np.isfinite(numeric.to_numpy(dtype=float, na_value=np.nan))]
+        values = finite.to_numpy(dtype=float)
     duplicate_count = int(finite.duplicated(keep=False).sum())
+    duplicate_locations = _representative_locations(
+        finite.index[finite.duplicated(keep=False)], location_by_index
+    )
     if len(values) < 2:
         return SamplingFacts(
-            group, axis, len(values), "insufficient", False, duplicate_count, 0, None, None, 0
+            group=group,
+            axis=axis,
+            count=len(values),
+            direction="insufficient",
+            monotonic=False,
+            duplicate_count=duplicate_count,
+            reset_count=0,
+            median_interval=None,
+            interval_unit=interval_unit,
+            interval_mad=None,
+            irregular_count=0,
+            gap_count=0,
+            duplicate_locations=duplicate_locations,
+            reset_locations=(),
+            irregular_locations=(),
+            gap_locations=(),
         )
     differences = np.diff(values)
     increasing = bool(np.all(differences > 0))
     decreasing = bool(np.all(differences < 0))
     if increasing:
         direction: Literal["ascending", "descending", "mixed", "insufficient"] = "ascending"
-        reset_count = 0
+        reset_mask = np.zeros(len(differences), dtype=bool)
     elif decreasing:
         direction = "descending"
-        reset_count = 0
+        reset_mask = np.zeros(len(differences), dtype=bool)
     else:
         direction = "mixed"
         trend = float(np.nanmedian(differences))
-        reset_count = int(np.sum(differences < 0 if trend >= 0 else differences > 0))
-    intervals = np.abs(differences[differences != 0])
+        reset_mask = differences < 0 if trend >= 0 else differences > 0
+    reset_count = int(np.sum(reset_mask))
+    reset_locations = _representative_locations(
+        finite.index[1:][reset_mask], location_by_index
+    )
+    nonzero = differences != 0
+    intervals = np.abs(differences[nonzero])
+    interval_indices = finite.index[1:][nonzero]
     median = float(np.median(intervals)) if intervals.size else None
     mad = float(np.median(np.abs(intervals - median))) if median is not None else None
-    gaps = int(np.sum(intervals > median * gap_factor)) if median and intervals.size else 0
+    irregular_mask = (
+        ~np.isclose(intervals, median, rtol=1e-12, atol=0.0)
+        if median is not None
+        else np.zeros(len(intervals), dtype=bool)
+    )
+    irregular_count = int(np.sum(irregular_mask))
+    gap_mask = (
+        intervals > median * gap_factor
+        if median and intervals.size
+        else np.zeros(len(intervals), dtype=bool)
+    )
+    gaps = int(np.sum(gap_mask))
     return SamplingFacts(
         group=group,
         axis=axis,
@@ -156,8 +233,16 @@ def _sampling(
         duplicate_count=duplicate_count,
         reset_count=reset_count,
         median_interval=median,
+        interval_unit=interval_unit,
         interval_mad=mad,
+        irregular_count=irregular_count,
         gap_count=gaps,
+        duplicate_locations=duplicate_locations,
+        reset_locations=reset_locations,
+        irregular_locations=_representative_locations(
+            interval_indices[irregular_mask], location_by_index
+        ),
+        gap_locations=_representative_locations(interval_indices[gap_mask], location_by_index),
     )
 
 
@@ -191,25 +276,27 @@ def inspect_dataset(
             )
         )
         if missing_count:
+            locations = _source_locations(dataset, missing)
             diagnostics.append(
                 _warning(
                     "COLUMN_MISSING_VALUES",
                     f"Column {column!r} contains missing values.",
                     location=f"columns.{column}",
                     count=missing_count,
-                    details={"source_rows": _source_rows(dataset, missing)},
+                    details=_location_details(locations),
                     hint="Declare an explicit missing-data transform before analysis.",
                 )
             )
         if nonfinite_count:
             infinite = pd.Series(np.isinf(series.to_numpy(dtype=float, na_value=np.nan)))
+            locations = _source_locations(dataset, infinite)
             diagnostics.append(
                 _warning(
                     "COLUMN_NONFINITE_VALUES",
                     f"Column {column!r} contains infinite values.",
                     location=f"columns.{column}",
                     count=nonfinite_count,
-                    details={"source_rows": _source_rows(dataset, infinite)},
+                    details=_location_details(locations),
                     hint="Declare an explicit non-finite handling policy.",
                 )
             )
@@ -228,18 +315,21 @@ def inspect_dataset(
     duplicate_rows = frame.duplicated(keep=False)
     duplicate_count = int(duplicate_rows.sum())
     if duplicate_count:
+        locations = _source_locations(dataset, duplicate_rows)
         diagnostics.append(
             _warning(
                 "ROW_DUPLICATE",
                 "Duplicate rows were found.",
                 location="rows",
                 count=duplicate_count,
-                details={"source_rows": _source_rows(dataset, duplicate_rows)},
+                details=_location_details(locations),
                 hint="Use an explicit duplicate-handling transform if removal is intended.",
             )
         )
 
     metadata = dataset.column_metadata
+    metadata_by_name = {item.name: item for item in metadata}
+    location_by_index = dict(zip(frame.index, dataset.source_locations, strict=True))
     axis_columns = tuple(item.name for item in metadata if item.role is ColumnRole.AXIS)
     group_columns = tuple(item.name for item in metadata if item.role is ColumnRole.GROUP)
     cardinality = tuple((name, int(frame[name].nunique(dropna=False))) for name in group_columns)
@@ -269,7 +359,20 @@ def inspect_dataset(
                 )
             )
         for axis in axis_columns:
-            facts = _sampling(subset, axis=axis, group=group, gap_factor=policy.gap_factor)
+            axis_metadata = metadata_by_name[axis]
+            interval_unit = (
+                "s"
+                if pd.api.types.is_datetime64_any_dtype(subset[axis])
+                else axis_metadata.unit or "1"
+            )
+            facts = _sampling(
+                subset,
+                axis=axis,
+                interval_unit=interval_unit,
+                group=group,
+                gap_factor=policy.gap_factor,
+                location_by_index=location_by_index,
+            )
             sampling.append(facts)
             location = f"groups.{group_location}.{axis}"
             if facts.duplicate_count:
@@ -279,7 +382,12 @@ def inspect_dataset(
                         f"Axis {axis!r} contains duplicate coordinates.",
                         location=location,
                         count=facts.duplicate_count,
-                        details={"group": dict(group)},
+                        details={
+                            "group": dict(group),
+                            "source_locations": [
+                                item.as_record() for item in facts.duplicate_locations
+                            ],
+                        },
                         hint="Declare an explicit duplicate-axis policy.",
                     )
                 )
@@ -290,20 +398,29 @@ def inspect_dataset(
                         f"Axis {axis!r} changes direction.",
                         location=location,
                         count=facts.reset_count,
-                        details={"group": dict(group)},
+                        details={
+                            "group": dict(group),
+                            "source_locations": [
+                                item.as_record() for item in facts.reset_locations
+                            ],
+                        },
                         hint="Inspect acquisition order or declare an explicit stable sort.",
                     )
                 )
-            if facts.interval_mad and facts.interval_mad > 0:
+            if facts.irregular_count:
                 diagnostics.append(
                     _warning(
                         "AXIS_IRREGULAR_SAMPLING",
                         f"Axis {axis!r} has irregular sampling intervals.",
                         location=location,
-                        count=max(facts.count - 1, 0),
+                        count=facts.irregular_count,
                         details={
                             "median_interval": facts.median_interval,
+                            "interval_unit": facts.interval_unit,
                             "interval_mad": facts.interval_mad,
+                            "source_locations": [
+                                item.as_record() for item in facts.irregular_locations
+                            ],
                         },
                         hint="Use methods that support irregular sampling or resample explicitly.",
                     )
@@ -315,7 +432,13 @@ def inspect_dataset(
                         f"Axis {axis!r} contains large acquisition gaps.",
                         location=location,
                         count=facts.gap_count,
-                        details={"gap_factor": policy.gap_factor},
+                        details={
+                            "gap_factor": policy.gap_factor,
+                            "interval_unit": facts.interval_unit,
+                            "source_locations": [
+                                item.as_record() for item in facts.gap_locations
+                            ],
+                        },
                         hint="Review acquisition continuity before filtering or integration.",
                     )
                 )
