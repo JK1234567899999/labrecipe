@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: completed
-stopped_at: Completed 04-04-PLAN.md
-last_updated: "2026-07-14T11:31:59.274Z"
+status: in_progress
+stopped_at: Completed 05-01-PLAN.md
+last_updated: "2026-07-14T11:48:14.000Z"
 last_activity: 2026-07-14
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 18
-  completed_plans: 15
-  percent: 83
+  completed_plans: 16
+  percent: 89
 ---
 
 # Project State
@@ -26,19 +26,19 @@ See: .planning/PROJECT.md (updated 2026-07-14)
 ## Current Position
 
 Phase: 05 of 5 (real data validation and release hardening)
-Plan: Not started
-Status: Phase 4 complete — ready for Phase 5
+Plan: 1 of 3 complete
+Status: Plan 05-01 complete — ready to execute 05-02
 Last activity: 2026-07-14
 
-Progress: [████████░░] 83%
+Progress: [█████████░] 89%
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 15
+- Total plans completed: 16
 - Average duration: 12 min
-- Total execution time: 177 min
+- Total execution time: 192 min
 
 **By Phase:**
 
@@ -48,11 +48,12 @@ Progress: [████████░░] 83%
 | Phase 2 | 4 | 64 min | 16 min |
 | Phase 3 | 3 | 39 min | 13 min |
 | Phase 4 | 4 | 53 min | 13 min |
+| Phase 5 | 1 | 15 min | 15 min |
 
 **Recent Trend:**
 
-- Last 5 plans: 03-03 (10 min), 04-01 (12 min), 04-02 (16 min), 04-03 (12 min), 04-04 (13 min)
-- Trend: Phase 4 is complete with equivalent Python/CLI execution and installed-wheel proof
+- Last 5 plans: 04-01 (12 min), 04-02 (16 min), 04-03 (12 min), 04-04 (13 min), 05-01 (15 min)
+- Trend: Phase 5 now has executable semantic controls for every representative source class
 
 *Updated after each plan completion*
 | Phase 02 P04 | 14 min | 2 tasks | 10 files |
@@ -63,6 +64,7 @@ Progress: [████████░░] 83%
 | Phase 04 P02 | 16 min | 2 tasks | 12 files |
 | Phase 04 P03 | 12 min | 2 tasks | 7 files |
 | Phase 04 P04 | 13 min | 2 tasks | 19 files |
+| Phase 05 P01 | 15 min | 2 tasks | 22 files |
 
 ## Accumulated Context
 
@@ -99,6 +101,8 @@ Recent roadmap decisions affecting current work:
 - [Phase 04]: Route validate, inspect, plan, analyze, and run through one frozen request contract. — Python and CLI cannot diverge in resolution, defaults, science, or publication behavior.
 - [Phase 04]: Derive stochastic generators per stable operation context and stabilize renderer metadata. — Global RNG state cannot affect results, and same-environment figure bytes are repeatable.
 - [Phase 04]: Map typed engine failures to CLI exits 2/3/4 without retries or recomputation. — Automation receives one stable error classification and never a partial success.
+- [Phase 05]: Keep expected scientific facts beside each immutable synthetic source and complete recipe. — Corpus acceptance remains reviewable, offline, and independent of rendered image bytes.
+- [Phase 05]: Assign repeated grouped analysis tables stable result ordinals only when collision would occur. — Group-local tables remain complete without changing legacy unique paths.
 
 ### Pending Todos
 
@@ -111,6 +115,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-14T11:25:31.000Z
-Stopped at: Completed 04-04-PLAN.md
+Last session: 2026-07-14T11:48:14.000Z
+Stopped at: Completed 05-01-PLAN.md
 Resume file: None

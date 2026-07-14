@@ -1,7 +1,7 @@
 ---
 phase: 5
 slug: real-data-validation-and-release-hardening
-status: draft
+status: in_progress
 nyquist_compliant: true
 wave_0_complete: false
 created: 2026-07-14
@@ -32,8 +32,8 @@ created: 2026-07-14
 
 | Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| 05-01-01 | 01 | 1 | OSS-02 | fixture/contract | `.venv/bin/python -m pytest tests/test_example_inventory.py -q` | ❌ W0 | ⬜ pending |
-| 05-01-02 | 01 | 1 | OSS-02 | integration | `.venv/bin/python -m pytest tests/test_examples.py -q` | ❌ W0 | ⬜ pending |
+| 05-01-01 | 01 | 1 | OSS-02 | fixture/contract | `.venv/bin/python -m pytest tests/test_example_inventory.py -q` | ✅ | ✅ passed |
+| 05-01-02 | 01 | 1 | OSS-02 | integration | `.venv/bin/python -m pytest tests/test_examples.py -q` | ✅ | ✅ passed |
 | 05-02-01 | 02 | 2 | OSS-03 | docs/executable | `.venv/bin/python -m pytest tests/test_docs.py -q && .venv/bin/python -m sphinx -W --keep-going -b html docs docs/_build/html` | ❌ W0 | ⬜ pending |
 | 05-02-02 | 02 | 2 | OSS-04 | repository metadata | `.venv/bin/python -m pytest tests/test_community_files.py -q` | ❌ W0 | ⬜ pending |
 | 05-03-01 | 03 | 3 | OSS-01 | distribution/workflow | `.venv/bin/python -m pytest tests/test_distribution.py tests/test_workflows.py -q && .venv/bin/python -m build` | ❌ W0 | ⬜ pending |
@@ -41,7 +41,7 @@ created: 2026-07-14
 
 ## Wave 0 Requirements
 
-- [ ] Four example directories with source, recipe, expected invariants, and provenance/license records.
+- [x] Four example directories with source, recipe, expected invariants, and provenance/license records.
 - [ ] `tests/test_example_inventory.py`, `tests/test_examples.py`, `tests/test_docs.py`, `tests/test_community_files.py`, `tests/test_distribution.py`, and `tests/test_workflows.py`.
 - [ ] Sphinx/MyST, Twine, and workflow-validation dependencies declared and installed in the development environment.
 - [ ] GitHub Actions CI/release files and clean-wheel smoke helper.
