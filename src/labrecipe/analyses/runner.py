@@ -162,6 +162,7 @@ class AnalysisRunner:
                 source_lineage_id=isolated.lineage_id,
                 location=base,
                 transform_records=transform_result.records,
+                gap_factor=recipe.validation.gap_factor,
             )
             try:
                 produced = tuple(entry.callable(isolated, invocation, parameters))

@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 from ..registry import AnalysisDescriptor, OperationRegistry
+from .summary import SUMMARY_DESCRIPTOR
 
-BUILTIN_ANALYSES: tuple[AnalysisDescriptor, ...] = ()
+BUILTIN_ANALYSES: tuple[AnalysisDescriptor, ...] = (SUMMARY_DESCRIPTOR,)
 
 
 def register_builtin_analyses(registry: OperationRegistry) -> OperationRegistry:

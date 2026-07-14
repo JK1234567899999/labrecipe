@@ -17,6 +17,7 @@ class AnalysisInvocation:
     source_lineage_id: str
     location: str
     transform_records: tuple[TransformRecord, ...]
+    gap_factor: float
 
 
 def ordered_union(*values: tuple[str, ...]) -> tuple[str, ...]:

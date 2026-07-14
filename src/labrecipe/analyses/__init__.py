@@ -2,6 +2,7 @@
 
 from .models import AnalysisResult, AnalysisRunResult, AnalysisTable, MetricRecord
 from .runner import AnalysisError, AnalysisRunner, run_analyses
+from .summary import SummaryParams
 
 __all__ = [
     "AnalysisError",
@@ -10,5 +11,6 @@ __all__ = [
     "AnalysisRunner",
     "AnalysisTable",
     "MetricRecord",
+    "SummaryParams",
     "run_analyses",
 ]
