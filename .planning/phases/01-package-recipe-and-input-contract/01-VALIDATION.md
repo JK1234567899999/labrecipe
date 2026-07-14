@@ -1,9 +1,9 @@
 ---
 phase: 1
 slug: package-recipe-and-input-contract
-status: draft
+status: passed
 nyquist_compliant: true
-wave_0_complete: false
+wave_0_complete: true
 created: 2026-07-14
 ---
 
@@ -32,19 +32,19 @@ created: 2026-07-14
 
 | Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| 01-01-01 | 01 | 1 | REC-01..04 | unit/contract | `.venv/bin/python -m pytest tests/test_recipe_loader.py tests/test_recipe_models.py tests/test_plan.py -q` | ❌ W0 | ⬜ pending |
-| 01-01-02 | 01 | 1 | QUAL-04..05 | unit | `.venv/bin/python -m pytest tests/test_diagnostics.py tests/test_hashing.py -q` | ❌ W0 | ⬜ pending |
-| 01-02-01 | 02 | 2 | ING-01, ING-03, ING-04 | component | `.venv/bin/python -m pytest tests/test_sources.py -q` | ❌ W0 | ⬜ pending |
-| 01-02-02 | 02 | 2 | QUAL-01..03 | component | `.venv/bin/python -m pytest tests/test_units.py tests/test_inspection.py -q` | ❌ W0 | ⬜ pending |
-| 01-03-01 | 03 | 3 | all Phase 1 | integration | `.venv/bin/python -m pytest tests/test_public_api.py -q` | ❌ W0 | ⬜ pending |
-| 01-03-02 | 03 | 3 | all Phase 1 | distribution | `.venv/bin/python -m pytest -q && .venv/bin/python -m build` | ❌ W0 | ⬜ pending |
+| 01-01-01 | 01 | 1 | REC-01..04 | unit/contract | `.venv/bin/python -m pytest tests/test_recipe_loader.py tests/test_recipe_models.py tests/test_plan.py -q` | ✅ | ✅ passed |
+| 01-01-02 | 01 | 1 | QUAL-04..05 | unit | `.venv/bin/python -m pytest tests/test_diagnostics.py tests/test_hashing.py -q` | ✅ | ✅ passed |
+| 01-02-01 | 02 | 2 | ING-01, ING-03, ING-04 | component | `.venv/bin/python -m pytest tests/test_sources.py -q` | ✅ | ✅ passed |
+| 01-02-02 | 02 | 2 | QUAL-01..03 | component | `.venv/bin/python -m pytest tests/test_units.py tests/test_inspection.py -q` | ✅ | ✅ passed |
+| 01-03-01 | 03 | 3 | all Phase 1 | integration | `.venv/bin/python -m pytest tests/test_public_api.py -q` | ✅ | ✅ passed |
+| 01-03-02 | 03 | 3 | all Phase 1 | distribution | `.venv/bin/python -m pytest -q && .venv/bin/python -m build` | ✅ | ✅ passed |
 
 ## Wave 0 Requirements
 
-- [ ] `pyproject.toml` — runtime, test, lint and build configuration.
-- [ ] `tests/fixtures/` — clean and dirty CSV/TSV/YAML fixtures.
-- [ ] `tests/test_recipe_loader.py` and `tests/test_recipe_models.py` — recipe contract stubs.
-- [ ] `tests/test_sources.py` and `tests/test_inspection.py` — ingestion/inspection stubs.
+- [x] `pyproject.toml` — runtime, test, lint and build configuration.
+- [x] `tests/fixtures/` — clean and dirty CSV/TSV/YAML fixtures.
+- [x] `tests/test_recipe_loader.py` and `tests/test_recipe_models.py` — recipe contract tests.
+- [x] `tests/test_sources.py` and `tests/test_inspection.py` — ingestion/inspection tests.
 - [x] `.venv/` — local Python 3.12 execution environment (ignored from version control); published lower bounds remain in `pyproject.toml`.
 
 ## Manual-Only Verifications

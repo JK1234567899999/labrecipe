@@ -1,9 +1,9 @@
 ---
 phase: 3
 slug: analysis-and-evidence-bearing-visualization
-status: draft
+status: passed
 nyquist_compliant: true
-wave_0_complete: false
+wave_0_complete: true
 created: 2026-07-14
 ---
 
@@ -32,20 +32,20 @@ created: 2026-07-14
 
 | Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| 03-01-01 | 01 | 1 | ANL-02 | unit/contract | `.venv/bin/python -m pytest tests/test_analysis_models.py -q` | ❌ W0 | ⬜ pending |
-| 03-01-02 | 01 | 1 | ANL-01, ANL-02 | component | `.venv/bin/python -m pytest tests/test_summary_analysis.py -q` | ❌ W0 | ⬜ pending |
-| 03-02-01 | 02 | 2 | ANL-03 | component | `.venv/bin/python -m pytest tests/test_eda_analysis.py -q` | ❌ W0 | ⬜ pending |
-| 03-02-02 | 02 | 2 | ANL-04 | component | `.venv/bin/python -m pytest tests/test_candidate_analysis.py -q` | ❌ W0 | ⬜ pending |
-| 03-03-01 | 03 | 3 | VIZ-01, VIZ-03 | semantic/render | `.venv/bin/python -m pytest tests/test_visualization.py -q -k 'spec or format or evidence or state'` | ❌ W0 | ⬜ pending |
-| 03-03-02 | 03 | 3 | VIZ-02, VIZ-03 | integration | `.venv/bin/python -m pytest tests/test_visualization.py tests/test_scientific_api.py -q` | ❌ W0 | ⬜ pending |
-| 03-03-03 | 03 | 3 | ANL-01..04, VIZ-01..03 | vertical integration | `.venv/bin/python -m pytest tests/test_scientific_api.py -q -W error` | ❌ W0 | ⬜ pending |
+| 03-01-01 | 01 | 1 | ANL-02 | unit/contract | `.venv/bin/python -m pytest tests/test_analysis_models.py -q` | ✅ | ✅ passed |
+| 03-01-02 | 01 | 1 | ANL-01, ANL-02 | component | `.venv/bin/python -m pytest tests/test_summary_analysis.py -q` | ✅ | ✅ passed |
+| 03-02-01 | 02 | 2 | ANL-03 | component | `.venv/bin/python -m pytest tests/test_eda_analysis.py -q` | ✅ | ✅ passed |
+| 03-02-02 | 02 | 2 | ANL-04 | component | `.venv/bin/python -m pytest tests/test_candidate_analysis.py -q` | ✅ | ✅ passed |
+| 03-03-01 | 03 | 3 | VIZ-01, VIZ-03 | semantic/render | `.venv/bin/python -m pytest tests/test_visualization.py -q -k 'spec or format or evidence or state'` | ✅ | ✅ passed |
+| 03-03-02 | 03 | 3 | VIZ-02, VIZ-03 | integration | `.venv/bin/python -m pytest tests/test_visualization.py tests/test_scientific_api.py -q` | ✅ | ✅ passed |
+| 03-03-03 | 03 | 3 | ANL-01..04, VIZ-01..03 | vertical integration | `.venv/bin/python -m pytest tests/test_scientific_api.py -q -W error` | ✅ | ✅ passed |
 
 ## Wave 0 Requirements
 
-- [ ] `tests/test_analysis_models.py` and `tests/test_summary_analysis.py` — result and summary contracts.
-- [ ] `tests/test_eda_analysis.py` and `tests/test_candidate_analysis.py` — EDA/candidate fixtures.
-- [ ] `tests/test_visualization.py` and `tests/test_scientific_api.py` — semantic renderer and vertical-slice integration.
-- [ ] Matplotlib is available through project runtime dependencies and tests force a headless backend.
+- [x] `tests/test_analysis_models.py` and `tests/test_summary_analysis.py` — result and summary contracts.
+- [x] `tests/test_eda_analysis.py` and `tests/test_candidate_analysis.py` — EDA/candidate fixtures.
+- [x] `tests/test_visualization.py` and `tests/test_scientific_api.py` — semantic renderer and vertical-slice integration.
+- [x] Matplotlib is available through project runtime dependencies and tests force a headless backend.
 
 ## Manual-Only Verifications
 

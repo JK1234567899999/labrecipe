@@ -1,9 +1,9 @@
 ---
 phase: 2
 slug: scientific-transform-engine-and-lineage
-status: draft
+status: passed
 nyquist_compliant: true
-wave_0_complete: false
+wave_0_complete: true
 created: 2026-07-14
 ---
 
@@ -32,24 +32,24 @@ created: 2026-07-14
 
 | Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| 02-01-01 | 01 | 1 | TRN-01, TRN-08 | contract | `.venv/bin/python -m pytest tests/test_transform_contract.py -q` | ❌ W0 | ⬜ pending |
-| 02-01-02 | 01 | 1 | TRN-01, TRN-08 | grouping/unit | `.venv/bin/python -m pytest tests/test_transform_runner.py -q -k 'group or replicate or failure'` | ❌ W0 | ⬜ pending |
-| 02-01-03 | 01 | 1 | TRN-01, TRN-08 | integration | `.venv/bin/python -m pytest tests/test_transform_contract.py tests/test_transform_runner.py -q` | ❌ W0 | ⬜ pending |
-| 02-02-01 | 02 | 2 | TRN-02 | unit/component | `.venv/bin/python -m pytest tests/test_missing_transforms.py -q` | ❌ W0 | ⬜ pending |
-| 02-02-02 | 02 | 2 | TRN-03 | unit/component | `.venv/bin/python -m pytest tests/test_structural_transforms.py -q` | ❌ W0 | ⬜ pending |
-| 02-02-03 | 02 | 2 | TRN-04 | unit/component | `.venv/bin/python -m pytest tests/test_unit_transform.py -q` | ❌ W0 | ⬜ pending |
-| 02-03-01 | 03 | 2 | TRN-05 | numeric/edge | `.venv/bin/python -m pytest tests/test_smoothing_transforms.py -q` | ❌ W0 | ⬜ pending |
-| 02-03-02 | 03 | 2 | TRN-06 | numeric/precondition | `.venv/bin/python -m pytest tests/test_signal_transforms.py -q` | ❌ W0 | ⬜ pending |
-| 02-04-01 | 04 | 3 | TRN-07 | numeric/evidence | `.venv/bin/python -m pytest tests/test_normalize_baseline.py -q` | ❌ W0 | ⬜ pending |
-| 02-04-02 | 04 | 3 | TRN-01..08 | integration | `.venv/bin/python -m pytest tests/test_transform_api.py -q` | ❌ W0 | ⬜ pending |
+| 02-01-01 | 01 | 1 | TRN-01, TRN-08 | contract | `.venv/bin/python -m pytest tests/test_transform_contract.py -q` | ✅ | ✅ passed |
+| 02-01-02 | 01 | 1 | TRN-01, TRN-08 | grouping/unit | `.venv/bin/python -m pytest tests/test_transform_runner.py -q -k 'group or replicate or failure'` | ✅ | ✅ passed |
+| 02-01-03 | 01 | 1 | TRN-01, TRN-08 | integration | `.venv/bin/python -m pytest tests/test_transform_contract.py tests/test_transform_runner.py -q` | ✅ | ✅ passed |
+| 02-02-01 | 02 | 2 | TRN-02 | unit/component | `.venv/bin/python -m pytest tests/test_missing_transforms.py -q` | ✅ | ✅ passed |
+| 02-02-02 | 02 | 2 | TRN-03 | unit/component | `.venv/bin/python -m pytest tests/test_structural_transforms.py -q` | ✅ | ✅ passed |
+| 02-02-03 | 02 | 2 | TRN-04 | unit/component | `.venv/bin/python -m pytest tests/test_unit_transform.py -q` | ✅ | ✅ passed |
+| 02-03-01 | 03 | 2 | TRN-05 | numeric/edge | `.venv/bin/python -m pytest tests/test_smoothing_transforms.py -q` | ✅ | ✅ passed |
+| 02-03-02 | 03 | 2 | TRN-06 | numeric/precondition | `.venv/bin/python -m pytest tests/test_signal_transforms.py -q` | ✅ | ✅ passed |
+| 02-04-01 | 04 | 3 | TRN-07 | numeric/evidence | `.venv/bin/python -m pytest tests/test_normalize_baseline.py -q` | ✅ | ✅ passed |
+| 02-04-02 | 04 | 3 | TRN-01..08 | integration | `.venv/bin/python -m pytest tests/test_transform_api.py -q` | ✅ | ✅ passed |
 
 ## Wave 0 Requirements
 
-- [ ] `tests/test_transform_contract.py` — immutable snapshot, stage, lineage, and operation contract fixtures.
-- [ ] `tests/test_transform_runner.py` — grouped/replicate runner and failure-atomicity fixtures.
-- [ ] `tests/test_missing_transforms.py`, `tests/test_structural_transforms.py`, and `tests/test_unit_transform.py` — dirty structural operation fixtures.
-- [ ] `tests/test_smoothing_transforms.py` and `tests/test_signal_transforms.py` — impulse, edge, gap, regularity, and short-group fixtures.
-- [ ] `tests/test_normalize_baseline.py` and `tests/test_transform_api.py` — denominator, baseline, evidence, and full-recipe fixtures.
+- [x] `tests/test_transform_contract.py` — immutable snapshot, stage, lineage, and operation contract fixtures.
+- [x] `tests/test_transform_runner.py` — grouped/replicate runner and failure-atomicity fixtures.
+- [x] `tests/test_missing_transforms.py`, `tests/test_structural_transforms.py`, and `tests/test_unit_transform.py` — dirty structural operation fixtures.
+- [x] `tests/test_smoothing_transforms.py` and `tests/test_signal_transforms.py` — impulse, edge, gap, regularity, and short-group fixtures.
+- [x] `tests/test_normalize_baseline.py` and `tests/test_transform_api.py` — denominator, baseline, evidence, and full-recipe fixtures.
 - [x] `.venv/` and pytest — established by Phase 1.
 
 ## Manual-Only Verifications
