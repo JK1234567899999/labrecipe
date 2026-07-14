@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: planning
-stopped_at: Completed 02-04-PLAN.md
-last_updated: "2026-07-14T09:45:10.685Z"
+status: executing
+stopped_at: Completed 03-01-PLAN.md
+last_updated: "2026-07-14T10:01:29.668Z"
 last_activity: 2026-07-14
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 18
-  completed_plans: 8
-  percent: 44
+  completed_plans: 9
+  percent: 50
 ---
 
 # Project State
@@ -26,19 +26,19 @@ See: .planning/PROJECT.md (updated 2026-07-14)
 ## Current Position
 
 Phase: 03 of 5 (analysis and evidence bearing visualization)
-Plan: Not started
-Status: Phase complete — ready to plan Phase 3
+Plan: 2 of 3
+Status: Plan 03-01 complete — ready to execute 03-02
 Last activity: 2026-07-14
 
-Progress: [████░░░░░░] 44%
+Progress: [█████░░░░░] 50%
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 8
+- Total plans completed: 9
 - Average duration: 11 min
-- Total execution time: 85 min
+- Total execution time: 100 min
 
 **By Phase:**
 
@@ -46,14 +46,16 @@ Progress: [████░░░░░░] 44%
 |-------|-------|-------|----------|
 | Phase 1 | 4 | 21 min | 5 min |
 | Phase 2 | 4 | 64 min | 16 min |
+| Phase 3 | 1 | 15 min | 15 min |
 
 **Recent Trend:**
 
-- Last 5 plans: 01-04 (6 min), 02-01 (10 min), 02-02 (14 min), 02-03 (26 min), 02-04 (14 min)
-- Trend: Phase 2 completed with full transform integration
+- Last 5 plans: 02-01 (10 min), 02-02 (14 min), 02-03 (26 min), 02-04 (14 min), 03-01 (15 min)
+- Trend: Phase 3 analysis foundation is complete and verification remains stable
 
 *Updated after each plan completion*
 | Phase 02 P04 | 14 min | 2 tasks | 10 files |
+| Phase 03 P01 | 15 min | 2 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -74,6 +76,9 @@ Recent roadmap decisions affecting current work:
 - [Phase 02]: Normalize compatible references in the input unit and emit explicit unitless outputs. — This prevents prefix-scale errors and makes denominator evidence dimensionally reviewable.
 - [Phase 02]: Report polynomial coefficients with derived units and rank/condition evidence. — Baseline correction remains transparent and fit failures stop before stage publication.
 - [Phase 02]: Assemble all 14 built-ins explicitly and route transform_source through the shared runner. — Planning, inspection, Python API execution, defaults, providers, and lineage use one protocol.
+- [Phase 03]: Resolve every analysis against one named immutable stage and carry source lineage into every metric record. — Analysis never silently selects the latest frame.
+- [Phase 03]: Segment area and gradient at missing, excluded, and current-stage acquisition-gap boundaries. — Numerical calculus never bridges undocumented gaps.
+- [Phase 03]: Summarize inside each replicate before equal-weight group reduction. — Effective n reflects experimental units rather than pooled rows.
 
 ### Pending Todos
 
@@ -86,6 +91,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-14T09:40:01.712Z
-Stopped at: Completed 02-04-PLAN.md
+Last session: 2026-07-14T10:01:29.666Z
+Stopped at: Completed 03-01-PLAN.md
 Resume file: None
