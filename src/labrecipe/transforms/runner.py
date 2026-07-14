@@ -276,6 +276,7 @@ def run_transforms(
         input_snapshot = store[planned.source_stage]
         input_frame = input_snapshot.to_frame()
         partitions = partition_snapshot(input_snapshot)
+        row_semantics = descriptor.resolve_row_semantics(parameters)
         outcomes: list[TransformOutcome] = []
         for partition in partitions:
             try:
@@ -331,7 +332,7 @@ def run_transforms(
                 input_metadata=input_snapshot.column_metadata,
                 partitions=partitions,
                 outcomes=outcomes,
-                row_semantics=descriptor.row_semantics,
+                row_semantics=row_semantics,
             )
         except PartitionError as exc:
             _raise_failure(

@@ -11,6 +11,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel
 
+from .hashing import canonical_json
 from .recipe.models import ColumnRole
 from .units import units_compatible
 
@@ -56,6 +57,8 @@ SchemaResolver = Callable[
     [tuple[ColumnSchema, ...], BaseModel], tuple[ColumnSchema, ...]
 ]
 TransformCallable = Callable[[Any, Any, BaseModel, tuple[Any, ...]], Any]
+RowSemantics = Literal["preserve", "filter", "reorder"]
+RowSemanticsResolver = Callable[[BaseModel], RowSemantics]
 
 
 @dataclass(frozen=True, slots=True)
@@ -122,7 +125,7 @@ class TransformDescriptor:
     name: str
     parameter_model: type[BaseModel]
     callable: TransformCallable
-    row_semantics: Literal["preserve", "filter", "reorder"]
+    row_semantics: RowSemantics | RowSemanticsResolver
     schema_effect: ColumnSchemaEffect
     provider: str = "labrecipe"
     version: str = "0.1.0"
@@ -147,7 +150,14 @@ class TransformDescriptor:
         )
 
     def validate_parameters(self, values: Mapping[str, Any]) -> BaseModel:
-        return self.parameter_model.model_validate(dict(values))
+        return self.parameter_model.model_validate_json(canonical_json(values))
+
+    def resolve_row_semantics(self, parameters: BaseModel) -> RowSemantics:
+        return (
+            self.row_semantics(parameters)
+            if callable(self.row_semantics)
+            else self.row_semantics
+        )
 
 
 type OperationEntry = RegistryEntry | TransformDescriptor
