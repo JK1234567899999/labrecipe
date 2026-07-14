@@ -8,17 +8,20 @@ from importlib.resources import files
 from io import BytesIO
 from typing import NoReturn
 
+import matplotlib
 import numpy as np
-from matplotlib import rc_context
+from matplotlib import ft2font, rc_context
 from matplotlib.figure import Figure
 from pydantic import ValidationError
 
 from ..analyses.models import AnalysisResult, AnalysisRunResult
 from ..diagnostics import Diagnostic, DiagnosticSeverity, JsonValue
 from ..errors import LabRecipeError
+from ..hashing import hash_bytes
 from ..recipe.canonical import RecipeDocument
 from ..recipe.models import Recipe
 from ..registry import FigureDescriptor, OperationCategory, OperationRegistry
+from ..serialization import canonical_json_bytes
 from ..transforms.grouping import partition_snapshot
 from ..transforms.models import FrameSnapshot, PointMask, TransformRunResult
 from .models import (
@@ -411,9 +414,26 @@ def _analysis_layers(
 
 def _assets(figure: Figure, spec: FigureSpec) -> tuple[RenderedAsset, ...]:
     assets: list[RenderedAsset] = []
+    hash_salt = hash_bytes(canonical_json_bytes(spec.model_dump(mode="json")))
+    metadata: dict[str, dict[str, object]] = {
+        "png": {"Software": "LabRecipe"},
+        "svg": {"Creator": "LabRecipe", "Date": None},
+        "pdf": {
+            "Creator": "LabRecipe",
+            "Producer": "LabRecipe",
+            "CreationDate": None,
+            "ModDate": None,
+        },
+    }
     for format_name in spec.formats:
         buffer = BytesIO()
-        figure.savefig(buffer, format=format_name, dpi=spec.dpi)
+        with rc_context({"svg.hashsalt": hash_salt}):
+            figure.savefig(
+                buffer,
+                format=format_name,
+                dpi=spec.dpi,
+                metadata=metadata[format_name],
+            )
         assets.append(RenderedAsset(format_name, _MEDIA_TYPES[format_name], buffer.getvalue()))
     return tuple(assets)
 
@@ -475,4 +495,9 @@ def render_figures(
             if mpl_figure is not None:
                 mpl_figure.clear()
     diagnostics = tuple(item for figure in rendered for item in ())
-    return FigureRunResult(tuple(rendered), diagnostics)
+    renderer = (
+        ("matplotlib", matplotlib.__version__),
+        ("backend", str(matplotlib.get_backend())),
+        ("freetype", str(ft2font.__freetype_version__)),
+    )
+    return FigureRunResult(tuple(rendered), diagnostics, renderer)

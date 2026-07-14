@@ -147,6 +147,17 @@ def _validate_target(target: Path, source_path: Path | None) -> Path:
     return normalized
 
 
+def validate_publish_target(
+    target: str | Path,
+    *,
+    source_path: str | Path | None = None,
+) -> Path:
+    """Preflight a final target without allocating or writing any path."""
+
+    source = None if source_path is None else Path(source_path)
+    return _validate_target(Path(target), source)
+
+
 def _validate_relative_path(value: str) -> tuple[str, ...]:
     parts = tuple(value.split("/"))
     if (
@@ -393,9 +404,7 @@ def publish_bundle(
 ) -> RunResult:
     """Validate, stage, manifest, and atomically publish one evidence bundle."""
 
-    destination = Path(target)
-    source = None if source_path is None else Path(source_path)
-    destination = _validate_target(destination, source)
+    destination = validate_publish_target(target, source_path=source_path)
     _validate_assembly(assembly)
     _call_hook(fault_hook, "before_staging", destination)
 

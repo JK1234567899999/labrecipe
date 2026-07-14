@@ -198,3 +198,4 @@ class RenderedFigure:
 class FigureRunResult:
     figures: tuple[RenderedFigure, ...]
     diagnostics: tuple[Diagnostic, ...] = field(default_factory=tuple)
+    renderer: tuple[tuple[str, str], ...] = field(default_factory=tuple)

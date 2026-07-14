@@ -1,0 +1,62 @@
+schema_version: 1
+source:
+  path: experiment.csv
+  format: csv
+columns:
+  - name: time
+    role: axis
+    unit: s
+  - name: signal
+    role: signal
+    unit: V
+transforms:
+  - id: smooth_signal
+    operation: smooth.rolling
+    input_stage: raw
+    output_stage: smoothed
+    parameters:
+      input_column: signal
+      output_column: smooth
+      method: mean
+      window_samples: 3
+      center: true
+      min_periods: 1
+      edge_policy: partial
+      nan_policy: error
+analyses:
+  - id: distribution_signal
+    operation: distribution
+    stage: smoothed
+    parameters:
+      variables: [smooth]
+      missing_policy: error
+      bins: null
+      bin_edges: [0.0, 1.0, 2.0, 4.0, 8.0]
+figures:
+  - id: distribution_plot
+    operation: distribution
+    stage: smoothed
+    analyses: [distribution_signal]
+    parameters:
+      source_stages: [smoothed]
+      x_column: left_edge
+      y_columns: [count]
+      group_columns: []
+      replicate_columns: []
+      width_inches: 5.0
+      height_inches: 3.0
+      dpi: 100
+      formats: [png, svg, pdf]
+      title: Distribution
+      x_label: null
+      y_label: null
+      x_limits: null
+      y_limits: null
+      style: labrecipe
+      analysis_id: distribution_signal
+      table_id: distribution_bins
+outputs:
+  directory: recipe-default-output
+  stage_selection: [raw, smoothed]
+  data_formats: [csv]
+  figure_formats: [png, svg, pdf]

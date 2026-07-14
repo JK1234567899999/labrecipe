@@ -12,6 +12,7 @@ from ..data.models import ColumnMetadata, LoadedDataset
 from ..diagnostics import Diagnostic, DiagnosticSeverity, JsonValue
 from ..errors import TransformError
 from ..plan import ExecutionPlan, PlannedOperation
+from ..randomness import RunRandomness
 from ..recipe.canonical import RecipeDocument
 from ..recipe.models import Recipe
 from ..registry import (
@@ -200,6 +201,7 @@ def run_transforms(
     resolved_recipe: Recipe | RecipeDocument,
     plan: ExecutionPlan,
     registry: OperationRegistry,
+    randomness: RunRandomness | None = None,
 ) -> TransformRunResult:
     """Execute recipe transforms in order and publish only fully validated stages."""
 
@@ -208,6 +210,7 @@ def run_transforms(
         if isinstance(resolved_recipe, RecipeDocument)
         else resolved_recipe
     )
+    randomness = randomness or RunRandomness(recipe.random_seed)
     raw_schema = plan.stage_schemas["raw"]
     if not _schema_matches_metadata(raw_schema, loaded_dataset.column_metadata):
         diagnostic = _diagnostic(
@@ -256,6 +259,7 @@ def run_transforms(
                 records=records,
             )
         descriptor = _descriptor(registry, planned, store=store, records=records)
+        operation_context = randomness.context_for(planned)
         try:
             parameters = descriptor.validate_parameters(planned.parameters)
         except ValidationError as exc:
@@ -280,11 +284,12 @@ def run_transforms(
         outcomes: list[TransformOutcome] = []
         for partition in partitions:
             try:
-                outcome = descriptor.callable(
+                outcome = descriptor.invoke(
                     partition.to_frame(),
                     partition.context,
                     parameters,
                     input_snapshot.column_metadata,
+                    operation_context,
                 )
                 if not isinstance(outcome, TransformOutcome):
                     raise TypeError("transform callable must return TransformOutcome")

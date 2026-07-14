@@ -4,12 +4,16 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 import numpy as np
 
 from .diagnostics import Diagnostic, DiagnosticSeverity
 from .errors import RecipeValidationError
 from .hashing import canonical_json
+
+if TYPE_CHECKING:
+    from .plan import PlannedOperation
 
 RNG_DOMAIN = "labrecipe.operation-seed.v1"
 
@@ -44,6 +48,62 @@ class OperationRngRecord:
             "resample_count": self.resample_count,
             "batch_count": self.batch_count,
         }
+
+
+@dataclass(frozen=True, slots=True)
+class OperationContext:
+    """Typed per-operation execution context with no ambient global RNG."""
+
+    kind: str
+    operation_id: str
+    generator: np.random.Generator | None
+    randomness: OperationRngRecord | None
+
+    def require_generator(self) -> np.random.Generator:
+        """Return the controlled stream or reject deterministic operation use."""
+
+        if self.generator is None:
+            raise RuntimeError("deterministic operation has no random generator")
+        return self.generator
+
+
+class RunRandomness:
+    """One run-scoped cache of domain-separated operation contexts."""
+
+    def __init__(self, run_seed: int | None) -> None:
+        self._run_seed = run_seed
+        self._contexts: dict[tuple[str, str], OperationContext] = {}
+
+    def context_for(self, operation: PlannedOperation) -> OperationContext:
+        key = (operation.category.value, operation.id)
+        existing = self._contexts.get(key)
+        if existing is not None:
+            return existing
+        record = operation.randomness
+        if record is None:
+            context = OperationContext(key[0], key[1], None, None)
+        else:
+            generator, derived = derive_operation_rng(
+                self._run_seed,
+                key[0],
+                key[1],
+                stochastic=True,
+                algorithm=record.algorithm,
+                provider=record.provider,
+                provider_version=record.provider_version,
+                resample_count=record.resample_count,
+                batch_count=record.batch_count,
+            )
+            if derived != record:
+                raise _invalid(
+                    "RNG_PLAN_MISMATCH",
+                    "Runtime RNG facts differ from the immutable execution plan.",
+                    f"{key[0]}.{key[1]}",
+                    "Use the exact resolved plan and run seed for execution.",
+                )
+            context = OperationContext(key[0], key[1], generator, derived)
+        self._contexts[key] = context
+        return context
 
 
 def _invalid(code: str, message: str, location: str, hint: str) -> RecipeValidationError:

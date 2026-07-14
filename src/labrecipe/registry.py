@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import inspect
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
@@ -12,6 +13,7 @@ from typing import Any, Literal
 from pydantic import BaseModel
 
 from .hashing import canonical_json
+from .randomness import OperationContext
 from .recipe.models import ColumnRole
 from .units import units_compatible
 
@@ -58,12 +60,44 @@ class ColumnSchema:
 
 
 SchemaResolver = Callable[[tuple[ColumnSchema, ...], BaseModel], tuple[ColumnSchema, ...]]
-TransformCallable = Callable[[Any, Any, BaseModel, tuple[Any, ...]], Any]
-AnalysisCallable = Callable[[Any, Any, BaseModel], Any]
+TransformCallable = Callable[..., Any]
+AnalysisCallable = Callable[..., Any]
 AnalysisColumnResolver = Callable[[BaseModel], tuple[str, ...]]
 FigureCallable = Callable[[Any, Any, Any, BaseModel], Any]
 RowSemantics = Literal["preserve", "filter", "reorder"]
 RowSemanticsResolver = Callable[[BaseModel], RowSemantics]
+
+
+def _accepts_context(function: Callable[..., Any], ordinary_arguments: int) -> bool:
+    parameters = tuple(inspect.signature(function).parameters.values())
+    if any(item.kind is inspect.Parameter.VAR_POSITIONAL for item in parameters):
+        return True
+    positional = tuple(
+        item
+        for item in parameters
+        if item.kind
+        in {inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD}
+    )
+    return len(positional) >= ordinary_arguments + 1
+
+
+def _validate_random_contract(
+    *,
+    stochastic: bool,
+    rng_algorithm: str | None,
+    resample_parameter: str | None,
+    batch_parameter: str | None,
+    callable_accepts_context: bool,
+) -> None:
+    facts = (rng_algorithm, resample_parameter, batch_parameter)
+    if stochastic and (any(item is None or not item for item in facts)):
+        raise ValueError(
+            "stochastic descriptors require algorithm, resample, and batch fields"
+        )
+    if stochastic and not callable_accepts_context:
+        raise ValueError("stochastic descriptor callable must accept OperationContext")
+    if not stochastic and any(item is not None for item in facts):
+        raise ValueError("deterministic descriptors cannot declare RNG evidence fields")
 
 
 @dataclass(frozen=True, slots=True)
@@ -151,6 +185,29 @@ class TransformDescriptor:
             raise ValueError("TransformDescriptor category must be transform")
         if not issubclass(self.parameter_model, BaseModel):
             raise TypeError("transform parameter_model must be a Pydantic model")
+        _validate_random_contract(
+            stochastic=self.stochastic,
+            rng_algorithm=self.rng_algorithm,
+            resample_parameter=self.resample_parameter,
+            batch_parameter=self.batch_parameter,
+            callable_accepts_context=self.accepts_operation_context,
+        )
+
+    @property
+    def accepts_operation_context(self) -> bool:
+        return _accepts_context(self.callable, 4)
+
+    def invoke(
+        self,
+        frame: Any,
+        partition: Any,
+        parameters: BaseModel,
+        metadata: tuple[Any, ...],
+        context: OperationContext,
+    ) -> Any:
+        if self.accepts_operation_context:
+            return self.callable(frame, partition, parameters, metadata, context)
+        return self.callable(frame, partition, parameters, metadata)
 
     def is_available(self) -> bool:
         return (
@@ -191,6 +248,28 @@ class AnalysisDescriptor:
             raise ValueError("AnalysisDescriptor category must be analysis")
         if not issubclass(self.parameter_model, BaseModel):
             raise TypeError("analysis parameter_model must be a Pydantic model")
+        _validate_random_contract(
+            stochastic=self.stochastic,
+            rng_algorithm=self.rng_algorithm,
+            resample_parameter=self.resample_parameter,
+            batch_parameter=self.batch_parameter,
+            callable_accepts_context=self.accepts_operation_context,
+        )
+
+    @property
+    def accepts_operation_context(self) -> bool:
+        return _accepts_context(self.callable, 3)
+
+    def invoke(
+        self,
+        snapshot: Any,
+        invocation: Any,
+        parameters: BaseModel,
+        context: OperationContext,
+    ) -> Any:
+        if self.accepts_operation_context:
+            return self.callable(snapshot, invocation, parameters, context)
+        return self.callable(snapshot, invocation, parameters)
 
     def is_available(self) -> bool:
         return (
@@ -233,6 +312,13 @@ class FigureDescriptor:
             raise ValueError("FigureDescriptor category must be figure")
         if not issubclass(self.parameter_model, BaseModel):
             raise TypeError("figure parameter_model must be a Pydantic model")
+        _validate_random_contract(
+            stochastic=self.stochastic,
+            rng_algorithm=self.rng_algorithm,
+            resample_parameter=self.resample_parameter,
+            batch_parameter=self.batch_parameter,
+            callable_accepts_context=False,
+        )
 
     def is_available(self) -> bool:
         return (

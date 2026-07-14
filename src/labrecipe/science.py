@@ -11,6 +11,7 @@ from .data.inspect import InspectionReport
 from .data.models import ColumnMetadata, ParserFacts, SourceFacts
 from .diagnostics import Diagnostic
 from .plan import ExecutionPlan
+from .randomness import RunRandomness
 from .recipe.canonical import RecipeDocument
 from .registry import OperationRegistry
 from .transforms.models import TransformRunResult
@@ -19,7 +20,7 @@ from .visualization.models import FigureRunResult
 from .visualization.renderer import render_figures
 
 if TYPE_CHECKING:
-    from .api import InspectionResult
+    from .engine import InspectionResult
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,13 +49,15 @@ def execute_science(
 ) -> ScientificRunResult:
     """Execute the planned and inspected source through all Phase 3 layers."""
 
+    randomness = RunRandomness(document.resolved.random_seed)
     transforms = run_transforms(
         inspected._dataset,
         document,
         inspected.plan,
         registry,
+        randomness,
     )
-    analyses = run_analyses(document, transforms, registry)
+    analyses = run_analyses(document, transforms, registry, randomness, inspected.plan)
     figures = render_figures(document, transforms, analyses, registry)
     diagnostics = (
         *inspected.diagnostics,

@@ -507,6 +507,7 @@ def assemble_bundle(result: ScientificRunResult) -> BundleAssembly:
                     evidence={
                         "spec": figure.spec.model_dump(mode="json"),
                         "plot": figure.evidence.as_record(),
+                        "renderer": dict(result.figures.renderer),
                     },
                 ),
                 asset.data,
