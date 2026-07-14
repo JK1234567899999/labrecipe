@@ -1,0 +1,713 @@
+{
+  "$defs": {
+    "AnalysisSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "columns": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Columns",
+          "type": "array"
+        },
+        "id": {
+          "minLength": 1,
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "operation": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_.-]*$",
+          "title": "Operation",
+          "type": "string"
+        },
+        "parameters": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Parameters",
+          "type": "object"
+        },
+        "stage": {
+          "default": "raw",
+          "title": "Stage",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "operation"
+      ],
+      "title": "AnalysisSpec",
+      "type": "object"
+    },
+    "ColumnRole": {
+      "enum": [
+        "axis",
+        "signal",
+        "group",
+        "replicate",
+        "metadata",
+        "ignored"
+      ],
+      "title": "ColumnRole",
+      "type": "string"
+    },
+    "ColumnSpec": {
+      "additionalProperties": false,
+      "description": "A declared source column, scientific role, and physical unit.",
+      "properties": {
+        "compatible_with": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Compatible With"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "role": {
+          "$ref": "#/$defs/ColumnRole"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "unitless": {
+          "default": false,
+          "title": "Unitless",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "role"
+      ],
+      "title": "ColumnSpec",
+      "type": "object"
+    },
+    "FigureSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "analyses": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Analyses",
+          "type": "array"
+        },
+        "columns": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Columns",
+          "type": "array"
+        },
+        "id": {
+          "minLength": 1,
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "operation": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_.-]*$",
+          "title": "Operation",
+          "type": "string"
+        },
+        "parameters": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Parameters",
+          "type": "object"
+        },
+        "stage": {
+          "default": "raw",
+          "title": "Stage",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "operation"
+      ],
+      "title": "FigureSpec",
+      "type": "object"
+    },
+    "JsonScalar": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "integer"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "JsonValue": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/JsonScalar"
+        },
+        {
+          "items": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "type": "array"
+        },
+        {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "type": "object"
+        }
+      ]
+    },
+    "NumericTolerance": {
+      "additionalProperties": false,
+      "description": "Reference-oriented tolerance for one floating artifact column.",
+      "properties": {
+        "atol": {
+          "default": 0.0,
+          "minimum": 0.0,
+          "title": "Atol",
+          "type": "number"
+        },
+        "rtol": {
+          "default": 1e-12,
+          "minimum": 0.0,
+          "title": "Rtol",
+          "type": "number"
+        }
+      },
+      "title": "NumericTolerance",
+      "type": "object"
+    },
+    "OutputsConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "data_formats": {
+          "default": [
+            "csv"
+          ],
+          "items": {
+            "const": "csv",
+            "type": "string"
+          },
+          "title": "Data Formats",
+          "type": "array"
+        },
+        "default_numeric_tolerance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NumericTolerance"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "directory": {
+          "default": "labrecipe-output",
+          "title": "Directory",
+          "type": "string"
+        },
+        "figure_formats": {
+          "default": [
+            "png"
+          ],
+          "items": {
+            "enum": [
+              "png",
+              "svg",
+              "pdf"
+            ],
+            "type": "string"
+          },
+          "title": "Figure Formats",
+          "type": "array"
+        },
+        "numeric_tolerances": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "$ref": "#/$defs/NumericTolerance"
+            },
+            "type": "object"
+          },
+          "title": "Numeric Tolerances",
+          "type": "object"
+        },
+        "stage_selection": {
+          "anyOf": [
+            {
+              "const": "all_derived",
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "default": "all_derived",
+          "title": "Stage Selection"
+        }
+      },
+      "title": "OutputsConfig",
+      "type": "object"
+    },
+    "ParserConfig": {
+      "additionalProperties": false,
+      "description": "All effective delimited-reader facts that can change interpretation.",
+      "properties": {
+        "date_columns": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Date Columns",
+          "type": "array"
+        },
+        "date_policy": {
+          "default": "none",
+          "enum": [
+            "none",
+            "iso8601"
+          ],
+          "title": "Date Policy",
+          "type": "string"
+        },
+        "decimal": {
+          "default": ".",
+          "maxLength": 1,
+          "minLength": 1,
+          "title": "Decimal",
+          "type": "string"
+        },
+        "delimiter": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Delimiter"
+        },
+        "dtypes": {
+          "additionalProperties": {
+            "enum": [
+              "string",
+              "float",
+              "int",
+              "boolean"
+            ],
+            "type": "string"
+          },
+          "title": "Dtypes",
+          "type": "object"
+        },
+        "encoding": {
+          "default": "utf-8",
+          "title": "Encoding",
+          "type": "string"
+        },
+        "engine": {
+          "default": "python",
+          "enum": [
+            "python",
+            "c"
+          ],
+          "title": "Engine",
+          "type": "string"
+        },
+        "header": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Header",
+          "type": "integer"
+        },
+        "keep_default_na": {
+          "default": false,
+          "title": "Keep Default Na",
+          "type": "boolean"
+        },
+        "na_values": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Na Values",
+          "type": "array"
+        },
+        "quoting": {
+          "default": 0,
+          "enum": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "title": "Quoting",
+          "type": "integer"
+        },
+        "thousands": {
+          "anyOf": [
+            {
+              "maxLength": 1,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Thousands"
+        }
+      },
+      "title": "ParserConfig",
+      "type": "object"
+    },
+    "SourceConfig": {
+      "additionalProperties": false,
+      "description": "One local delimited source with a machine-independent logical path.",
+      "properties": {
+        "format": {
+          "enum": [
+            "csv",
+            "tsv"
+          ],
+          "title": "Format",
+          "type": "string"
+        },
+        "parser": {
+          "$ref": "#/$defs/ParserConfig"
+        },
+        "path": {
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "format"
+      ],
+      "title": "SourceConfig",
+      "type": "object"
+    },
+    "SourceSpec": {
+      "discriminator": {
+        "mapping": {
+          "csv": "#/$defs/SourceConfig",
+          "tsv": "#/$defs/SourceConfig",
+          "xlsx": "#/$defs/XlsxSourceSpec"
+        },
+        "propertyName": "format"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/SourceConfig"
+        },
+        {
+          "$ref": "#/$defs/XlsxSourceSpec"
+        }
+      ]
+    },
+    "TransformSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "columns": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Columns",
+          "type": "array"
+        },
+        "id": {
+          "minLength": 1,
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "input_stage": {
+          "default": "raw",
+          "title": "Input Stage",
+          "type": "string"
+        },
+        "operation": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_.-]*$",
+          "title": "Operation",
+          "type": "string"
+        },
+        "output_stage": {
+          "minLength": 1,
+          "title": "Output Stage",
+          "type": "string"
+        },
+        "parameters": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Parameters",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "operation",
+        "output_stage"
+      ],
+      "title": "TransformSpec",
+      "type": "object"
+    },
+    "ValidationPolicy": {
+      "additionalProperties": false,
+      "description": "Preflight quality policy; checks never repair data.",
+      "properties": {
+        "gap_factor": {
+          "default": 5.0,
+          "exclusiveMinimum": 1.0,
+          "title": "Gap Factor",
+          "type": "number"
+        },
+        "minimum_observations": {
+          "default": 2,
+          "minimum": 1,
+          "title": "Minimum Observations",
+          "type": "integer"
+        },
+        "promote_warnings": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Promote Warnings",
+          "type": "array"
+        }
+      },
+      "title": "ValidationPolicy",
+      "type": "object"
+    },
+    "XlsxSourceSpec": {
+      "additionalProperties": false,
+      "description": "One explicitly bounded named worksheet from an OOXML workbook.",
+      "properties": {
+        "engine": {
+          "const": "openpyxl",
+          "default": "openpyxl",
+          "title": "Engine",
+          "type": "string"
+        },
+        "format": {
+          "const": "xlsx",
+          "title": "Format",
+          "type": "string"
+        },
+        "formula_policy": {
+          "enum": [
+            "error",
+            "cached_value"
+          ],
+          "title": "Formula Policy",
+          "type": "string"
+        },
+        "header_row": {
+          "minimum": 0,
+          "title": "Header Row",
+          "type": "integer"
+        },
+        "max_cells": {
+          "default": 2000000,
+          "maximum": 2000000,
+          "minimum": 1,
+          "title": "Max Cells",
+          "type": "integer"
+        },
+        "max_columns": {
+          "default": 2048,
+          "maximum": 2048,
+          "minimum": 1,
+          "title": "Max Columns",
+          "type": "integer"
+        },
+        "max_compressed_bytes": {
+          "default": 67108864,
+          "maximum": 67108864,
+          "minimum": 1,
+          "title": "Max Compressed Bytes",
+          "type": "integer"
+        },
+        "max_rows": {
+          "default": 200000,
+          "maximum": 200000,
+          "minimum": 1,
+          "title": "Max Rows",
+          "type": "integer"
+        },
+        "max_sheets": {
+          "default": 128,
+          "maximum": 128,
+          "minimum": 1,
+          "title": "Max Sheets",
+          "type": "integer"
+        },
+        "max_uncompressed_bytes": {
+          "default": 536870912,
+          "maximum": 536870912,
+          "minimum": 1,
+          "title": "Max Uncompressed Bytes",
+          "type": "integer"
+        },
+        "max_zip_members": {
+          "default": 10000,
+          "maximum": 10000,
+          "minimum": 1,
+          "title": "Max Zip Members",
+          "type": "integer"
+        },
+        "merged_cell_policy": {
+          "enum": [
+            "error",
+            "blank"
+          ],
+          "title": "Merged Cell Policy",
+          "type": "string"
+        },
+        "path": {
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "range": {
+          "pattern": "^[A-Za-z]+[1-9][0-9]*:[A-Za-z]+[1-9][0-9]*$",
+          "title": "Range",
+          "type": "string"
+        },
+        "sheet": {
+          "minLength": 1,
+          "title": "Sheet",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "format",
+        "sheet",
+        "range",
+        "header_row",
+        "formula_policy",
+        "merged_cell_policy"
+      ],
+      "title": "XlsxSourceSpec",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Complete schema-versioned recipe resolved with every default.",
+  "properties": {
+    "analyses": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/AnalysisSpec"
+      },
+      "title": "Analyses",
+      "type": "array"
+    },
+    "columns": {
+      "items": {
+        "$ref": "#/$defs/ColumnSpec"
+      },
+      "title": "Columns",
+      "type": "array"
+    },
+    "figures": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/FigureSpec"
+      },
+      "title": "Figures",
+      "type": "array"
+    },
+    "outputs": {
+      "$ref": "#/$defs/OutputsConfig"
+    },
+    "random_seed": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Random Seed"
+    },
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "source": {
+      "$ref": "#/$defs/SourceSpec"
+    },
+    "transforms": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/TransformSpec"
+      },
+      "title": "Transforms",
+      "type": "array"
+    },
+    "validation": {
+      "$ref": "#/$defs/ValidationPolicy"
+    }
+  },
+  "required": [
+    "schema_version",
+    "source",
+    "columns"
+  ],
+  "title": "Recipe",
+  "type": "object"
+}

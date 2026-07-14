@@ -6,6 +6,7 @@ build-backend = "hatchling.build"
 name = "labrecipe"
 version = "0.1.0"
 description = "Recipe-driven, reproducible analysis of experimental data"
+readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.12"
 license = { text = "Apache-2.0" }
 authors = [{ name = "LabRecipe contributors" }]
@@ -42,9 +43,17 @@ dev = [
   "pytest>=8.3",
   "ruff>=0.8",
 ]
+docs = [
+  "myst-parser>=4,<6",
+  "pydata-sphinx-theme>=0.16,<1",
+  "sphinx>=8,<10",
+]
 
 [project.urls]
 Repository = "https://github.com/labrecipe/labrecipe"
+Documentation = "https://labrecipe.readthedocs.io/"
+Issues = "https://github.com/labrecipe/labrecipe/issues"
+Changelog = "https://github.com/labrecipe/labrecipe/blob/main/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/labrecipe"]

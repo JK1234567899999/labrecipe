@@ -1,92 +1,84 @@
 # LabRecipe
 
-LabRecipe is a Python 3.12+ foundation for recipe-driven, reproducible inspection of one
-local experimental CSV or TSV file. Phase 1 safely validates a versioned YAML recipe,
-fingerprints the raw bytes, records every parser option, validates declared column roles and
-physical units, and reports quality findings for the complete dataset and each group.
+LabRecipe is an open-source Python 3.12+ package for recipe-driven, reproducible analysis of
+one local experimental CSV, TSV, or explicitly bounded named-sheet XLSX dataset. A strict
+YAML recipe names data roles and units, explicit preprocessing, transparent analyses, figures,
+and output policies; one run produces a traceable evidence bundle.
 
-## Install for development
+LabRecipe never silently sorts, drops, interpolates, coerces dtypes, infers units, smooths,
+chooses a baseline, or tunes a parameter. Raw input bytes are immutable and hashed before
+parsing. Every derived stage, metric, figure, diagnostic, and artifact remains traceable to
+the raw hash and fully resolved recipe.
 
-```bash
-python -m venv .venv
-.venv/bin/python -m pip install -e '.[dev]'
-```
+## Install
 
-## Recipe
+~~~console
+python -m pip install labrecipe
+~~~
 
-Every parser choice, scientific role, and unit is explicit. Paths are relative to the recipe.
+For bounded XLSX input:
 
-```yaml
-schema_version: 1
-source:
-  path: experiment.csv
-  format: csv
-  parser:
-    encoding: utf-8
-    delimiter: ","
-    header: 0
-    decimal: "."
-    thousands: null
-    na_values: [""]
-    keep_default_na: false
-    quoting: 0
-    date_policy: none
-    date_columns: []
-    engine: python
-    dtypes: {}
-columns:
-  - name: time
-    role: axis
-    unit: s
-  - name: current
-    role: signal
-    unit: A
-  - name: sample
-    role: metadata
-    unitless: true
-validation:
-  promote_warnings: []
-  minimum_observations: 2
-  gap_factor: 5.0
-transforms: []
-analyses: []
-figures: []
-outputs:
-  directory: labrecipe-output
-  data_formats: [csv]
-  figure_formats: [png]
-random_seed: 42
-```
+~~~console
+python -m pip install "labrecipe[excel]"
+~~~
 
-## Python inspection
+## Tested quickstart
 
-```python
-from labrecipe import inspect_source, load_recipe, plan_recipe, validate_recipe
+From a repository checkout, run the committed analytical linear control into a new directory:
 
-recipe = load_recipe("recipe.yaml")
-validate_recipe(recipe)
-plan = plan_recipe(recipe)
-result = inspect_source(recipe)
+~~~console
+labrecipe validate examples/clean_time_series/recipe.yaml
+labrecipe inspect examples/clean_time_series/recipe.yaml
+labrecipe plan examples/clean_time_series/recipe.yaml
+labrecipe run examples/clean_time_series/recipe.yaml --output clean-bundle
+~~~
 
-print(result.resolved_recipe_hash)
-print(result.source_facts.sha256)
-for diagnostic in result.diagnostics:
-    print(diagnostic.render())
-```
+The same engine is available from Python:
 
-`load_recipe` preserves submitted bytes and returns the immutable resolved recipe.
-`validate_recipe` checks the typed schema without opening scientific data. `plan_recipe`
-resolves operation and stage references before source access. `inspect_source` then hashes and
-parses the same byte value, validates roles and Pint units, and returns source facts, parser
-facts, column metadata, a defensive dataframe copy, and an `InspectionReport`.
+~~~python
+from labrecipe import run_recipe
 
-Diagnostics have stable codes, severity, stage, count, location, structured details, and a
-repair hint. Selected warning codes can be promoted to errors. Inspection **does not repair**,
-sort, drop, interpolate, deduplicate, coerce, smooth, or overwrite experimental data.
+result = run_recipe(
+    "examples/clean_time_series/recipe.yaml",
+    "clean-bundle-api",
+)
+print(result.manifest.identity.run_id)
+~~~
 
-## Current boundary
+Both workflows publish only a complete, hash-validated bundle and refuse to replace an
+existing target.
 
-This release provides the Phase 1 recipe, CSV/TSV, unit, planning, and inspection contracts.
-Scientific transform execution, statistical analysis, figure rendering, final evidence bundles,
-Excel input, and CLI run workflows are not implemented yet. Recipes containing unregistered
-operations fail during planning before the source file is opened.
+## What version 0.1 covers
+
+- strict, safely loaded, versioned recipes with complete submitted/resolved identities;
+- immutable CSV/TSV and optional bounded XLSX ingestion with structured quality diagnostics;
+- explicit group-safe transforms for missingness, structure, units, smoothing, signal
+  processing, normalization, and baseline correction;
+- contextual summaries, distributions, scatter/correlation, and conservative outlier/change
+  candidates that are never promoted automatically to physical conclusions;
+- evidence-bearing PNG and optional SVG/PDF figures;
+- deterministic serialization, artifact-specific numerical tolerances, complete provenance,
+  and atomic no-overwrite publication;
+- equivalent validate, inspect, plan/explain, and run behavior through Python and CLI.
+
+Single-dataset local batch analysis is the v1 boundary. Instrument control, arbitrary
+executable recipe content, external plugins, multi-file cohort workflows, and GUI/cloud
+services are not part of this release.
+
+## Documentation and examples
+
+- [Quickstart](docs/quickstart.md)
+- [Recipe schema](docs/recipe-schema.md)
+- [CLI and Python API](docs/cli-api.md)
+- [Method assumptions](docs/methods.md)
+- [Troubleshooting](docs/troubleshooting.md)
+- [Reproducibility contract](docs/reproducibility.md)
+- [Representative example corpus](examples/README.md)
+
+## Contributing and citation
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [DEVELOPMENT.md](DEVELOPMENT.md) before proposing a
+change. Security issues follow [SECURITY.md](SECURITY.md). Cite the software using
+[CITATION.cff](CITATION.cff).
+
+LabRecipe is licensed under Apache-2.0.
