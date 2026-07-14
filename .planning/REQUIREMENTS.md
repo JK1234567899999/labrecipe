@@ -7,10 +7,10 @@
 
 ### Ingestion
 
-- [ ] **ING-01**: 사용자는 구분자, 인코딩, header, decimal/thousands, NA token과 날짜 형식을 명시하여 로컬 CSV 또는 TSV 파일 하나를 불러올 수 있다.
+- [x] **ING-01**: 사용자는 구분자, 인코딩, header, decimal/thousands, NA token과 날짜 형식을 명시하여 로컬 CSV 또는 TSV 파일 하나를 불러올 수 있다.
 - [ ] **ING-02**: 사용자는 `excel` extra를 설치한 뒤 sheet와 범위를 명시하여 `.xlsx` 파일 하나를 불러올 수 있으며, formula·merged cell·숨은 sheet 등 지원상 주의사항을 진단받는다.
-- [ ] **ING-03**: 시스템은 파싱 전에 입력 파일 bytes의 SHA-256과 크기를 기록하고 원자료를 수정하거나 덮어쓰지 않는다.
-- [ ] **ING-04**: 시스템은 실제 적용된 parser 또는 workbook engine, sheet, 범위와 해석 옵션을 resolved recipe 및 manifest에 기록한다.
+- [x] **ING-03**: 시스템은 파싱 전에 입력 파일 bytes의 SHA-256과 크기를 기록하고 원자료를 수정하거나 덮어쓰지 않는다.
+- [x] **ING-04**: 시스템은 실제 적용된 parser 또는 workbook engine, sheet, 범위와 해석 옵션을 resolved recipe 및 manifest에 기록한다.
 
 ### Recipe Contract
 
@@ -21,11 +21,11 @@
 
 ### Data Quality and Units
 
-- [ ] **QUAL-01**: 사용자는 axis, signal, group, replicate, metadata/ignored column 역할과 각 물리 단위를 명시할 수 있으며, unitless column도 명시적으로 선언한다.
-- [ ] **QUAL-02**: 시스템은 허용되는 단위 변환과 derived unit을 Pint로 검증하고, incompatible 또는 암묵적 차원 변환을 실행 전에 차단한다.
-- [ ] **QUAL-03**: 사용자는 전체 및 group별 shape, dtype/coercion, missing/non-finite 값, duplicate row/axis, monotonicity, sampling interval·jitter·gap, constant column과 최소 관측치 진단을 볼 수 있다.
+- [x] **QUAL-01**: 사용자는 axis, signal, group, replicate, metadata/ignored column 역할과 각 물리 단위를 명시할 수 있으며, unitless column도 명시적으로 선언한다.
+- [x] **QUAL-02**: 시스템은 허용되는 단위 변환과 derived unit을 Pint로 검증하고, incompatible 또는 암묵적 차원 변환을 실행 전에 차단한다.
+- [x] **QUAL-03**: 사용자는 전체 및 group별 shape, dtype/coercion, missing/non-finite 값, duplicate row/axis, monotonicity, sampling interval·jitter·gap, constant column과 최소 관측치 진단을 볼 수 있다.
 - [x] **QUAL-04**: 모든 진단은 stable code, severity, stage, count, affected column/group, 대표 위치와 hint를 가진 JSON record와 사람이 읽는 보고서로 제공된다.
-- [ ] **QUAL-05**: 자동 점검은 데이터를 자동 수정하지 않으며, 사용자는 stable diagnostic code를 기준으로 warning을 error로 승격할 수 있다.
+- [x] **QUAL-05**: 자동 점검은 데이터를 자동 수정하지 않으며, 사용자는 stable diagnostic code를 기준으로 warning을 error로 승격할 수 있다.
 
 ### Transform Pipeline
 
@@ -112,19 +112,19 @@ Every v1 requirement is owned by exactly one roadmap phase.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| ING-01 | Phase 1 | Pending |
+| ING-01 | Phase 1 | Complete |
 | ING-02 | Phase 4 | Pending |
-| ING-03 | Phase 1 | Pending |
-| ING-04 | Phase 1 | Pending |
+| ING-03 | Phase 1 | Complete |
+| ING-04 | Phase 1 | Complete |
 | REC-01 | Phase 1 | Complete |
 | REC-02 | Phase 1 | Complete |
 | REC-03 | Phase 1 | Complete |
 | REC-04 | Phase 1 | Complete |
-| QUAL-01 | Phase 1 | Pending |
-| QUAL-02 | Phase 1 | Pending |
-| QUAL-03 | Phase 1 | Pending |
+| QUAL-01 | Phase 1 | Complete |
+| QUAL-02 | Phase 1 | Complete |
+| QUAL-03 | Phase 1 | Complete |
 | QUAL-04 | Phase 1 | Complete |
-| QUAL-05 | Phase 1 | Pending |
+| QUAL-05 | Phase 1 | Complete |
 | TRN-01 | Phase 2 | Pending |
 | TRN-02 | Phase 2 | Pending |
 | TRN-03 | Phase 2 | Pending |
