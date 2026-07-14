@@ -62,9 +62,9 @@
 
 ### Interfaces
 
-- [ ] **API-01**: 사용자는 Python API와 CLI 양쪽에서 동일한 execution engine과 defaults를 사용하여 같은 recipe를 실행할 수 있다.
-- [ ] **API-02**: Python API와 CLI는 `inspect`, `validate`, `plan/explain`, `run` 동작을 제공하며 plan/explain은 과학 산출물을 쓰지 않는다.
-- [ ] **API-03**: Python API는 typed exception과 structured diagnostics를 반환하고 CLI는 usage/recipe, data/execution, artifact failure를 구분하는 문서화된 exit status를 반환한다.
+- [x] **API-01**: 사용자는 Python API와 CLI 양쪽에서 동일한 execution engine과 defaults를 사용하여 같은 recipe를 실행할 수 있다.
+- [x] **API-02**: Python API와 CLI는 `inspect`, `validate`, `plan/explain`, `run` 동작을 제공하며 plan/explain은 과학 산출물을 쓰지 않는다.
+- [x] **API-03**: Python API는 typed exception과 structured diagnostics를 반환하고 CLI는 usage/recipe, data/execution, artifact failure를 구분하는 문서화된 exit status를 반환한다.
 
 ### Open-Source Release
 
@@ -146,9 +146,9 @@ Every v1 requirement is owned by exactly one roadmap phase.
 | EVD-04 | Phase 4 | Complete |
 | EVD-05 | Phase 4 | Complete |
 | EVD-06 | Phase 4 | Complete |
-| API-01 | Phase 4 | Pending |
-| API-02 | Phase 4 | Pending |
-| API-03 | Phase 4 | Pending |
+| API-01 | Phase 4 | Complete |
+| API-02 | Phase 4 | Complete |
+| API-03 | Phase 4 | Complete |
 | OSS-01 | Phase 5 | Pending |
 | OSS-02 | Phase 5 | Pending |
 | OSS-03 | Phase 5 | Pending |

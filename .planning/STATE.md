@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: in_progress
-stopped_at: Completed 04-03-PLAN.md
-last_updated: "2026-07-14T11:10:12.000Z"
+stopped_at: Completed 04-04-PLAN.md
+last_updated: "2026-07-14T11:25:31.000Z"
 last_activity: 2026-07-14
 progress:
   total_phases: 5
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 18
-  completed_plans: 14
-  percent: 78
+  completed_plans: 15
+  percent: 83
 ---
 
 # Project State
@@ -21,24 +21,24 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-14)
 
 **Core value:** 같은 원자료와 분석 레시피를 사용하면 누구나 동일한 전처리, 수치 결과, 그림과 provenance를 재생성할 수 있어야 한다.
-**Current focus:** Phase 4 — Deterministic Evidence Bundle and User Surfaces
+**Current focus:** Phase 5 — Real-Data Validation and Release Hardening
 
 ## Current Position
 
 Phase: 04 of 5 (deterministic evidence bundle and user surfaces)
-Plan: 3 of 4 complete
-Status: Plan 04-03 complete — ready to execute 04-04
+Plan: 4 of 4 complete
+Status: Phase 4 complete — ready for Phase 5
 Last activity: 2026-07-14
 
-Progress: [████████░░] 78%
+Progress: [████████░░] 83%
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 14
+- Total plans completed: 15
 - Average duration: 12 min
-- Total execution time: 164 min
+- Total execution time: 177 min
 
 **By Phase:**
 
@@ -47,12 +47,12 @@ Progress: [████████░░] 78%
 | Phase 1 | 4 | 21 min | 5 min |
 | Phase 2 | 4 | 64 min | 16 min |
 | Phase 3 | 3 | 39 min | 13 min |
-| Phase 4 | 3 | 40 min | 13 min |
+| Phase 4 | 4 | 53 min | 13 min |
 
 **Recent Trend:**
 
-- Last 5 plans: 03-02 (14 min), 03-03 (10 min), 04-01 (12 min), 04-02 (16 min), 04-03 (12 min)
-- Trend: Phase 4 now has complete deterministic bundles and atomic no-overwrite publication
+- Last 5 plans: 03-03 (10 min), 04-01 (12 min), 04-02 (16 min), 04-03 (12 min), 04-04 (13 min)
+- Trend: Phase 4 is complete with equivalent Python/CLI execution and installed-wheel proof
 
 *Updated after each plan completion*
 | Phase 02 P04 | 14 min | 2 tasks | 10 files |
@@ -62,6 +62,7 @@ Progress: [████████░░] 78%
 | Phase 04 P01 | 12 min | 2 tasks | 7 files |
 | Phase 04 P02 | 16 min | 2 tasks | 12 files |
 | Phase 04 P03 | 12 min | 2 tasks | 7 files |
+| Phase 04 P04 | 13 min | 2 tasks | 19 files |
 
 ## Accumulated Context
 
@@ -95,6 +96,9 @@ Recent roadmap decisions affecting current work:
 - [Phase 04]: Require every scientific artifact to trace through a named stage and lineage to raw and resolved recipe hashes. — Incomplete evidence cannot enter a complete manifest.
 - [Phase 04]: Build every non-manifest artifact as immutable bytes before any output path is allocated. — Inventory and scientific trace failures remain filesystem-free.
 - [Phase 04]: Publish only with same-parent OS no-replace primitives after manifest-last disk validation. — A target directory is either absent or a complete immutable success.
+- [Phase 04]: Route validate, inspect, plan, analyze, and run through one frozen request contract. — Python and CLI cannot diverge in resolution, defaults, science, or publication behavior.
+- [Phase 04]: Derive stochastic generators per stable operation context and stabilize renderer metadata. — Global RNG state cannot affect results, and same-environment figure bytes are repeatable.
+- [Phase 04]: Map typed engine failures to CLI exits 2/3/4 without retries or recomputation. — Automation receives one stable error classification and never a partial success.
 
 ### Pending Todos
 
@@ -107,6 +111,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-14T11:10:12.000Z
-Stopped at: Completed 04-03-PLAN.md
+Last session: 2026-07-14T11:25:31.000Z
+Stopped at: Completed 04-04-PLAN.md
 Resume file: None
