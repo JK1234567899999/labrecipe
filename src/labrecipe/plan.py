@@ -1,0 +1,266 @@
+"""Pure static recipe reference and provider planning."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+from types import MappingProxyType
+
+from .diagnostics import Diagnostic, DiagnosticSeverity
+from .errors import RecipeValidationError, UnknownOperationError
+from .recipe.canonical import RecipeDocument
+from .recipe.models import JsonValue, Recipe
+from .registry import OperationCategory, OperationRegistry, RegistryEntry, default_registry
+
+
+@dataclass(frozen=True, slots=True)
+class PlannedOperation:
+    """One statically resolved operation with recorded provider facts."""
+
+    id: str
+    category: OperationCategory
+    name: str
+    provider: str
+    provider_version: str
+    source_stage: str
+    output_stage: str | None
+    parameters: Mapping[str, JsonValue]
+
+
+@dataclass(frozen=True, slots=True)
+class ExecutionPlan:
+    """An immutable I/O-free plan for later execution phases."""
+
+    recipe_hash: str | None
+    stages: tuple[str, ...]
+    operations: tuple[PlannedOperation, ...]
+
+
+def _diagnostic(
+    *,
+    code: str,
+    message: str,
+    location: str,
+    details: Mapping[str, JsonValue],
+    hint: str,
+) -> Diagnostic:
+    return Diagnostic(
+        code=code,
+        severity=DiagnosticSeverity.ERROR,
+        stage="plan",
+        message=message,
+        location=location,
+        count=1,
+        details=details,
+        hint=hint,
+    )
+
+
+def _resolve_operation(
+    registry: OperationRegistry,
+    *,
+    category: OperationCategory,
+    name: str,
+    operation_id: str,
+    location: str,
+) -> RegistryEntry:
+    entry = registry.get(category, name)
+    if entry is None:
+        available = registry.available_names(category)
+        diagnostic = _diagnostic(
+            code="OPERATION_UNKNOWN",
+            message=f"Unknown {category.value} operation {name!r} for {operation_id!r}.",
+            location=location,
+            details={
+                "operation_id": operation_id,
+                "category": category.value,
+                "name": name,
+                "available": list(available),
+            },
+            hint=(
+                f"Use one of: {', '.join(available)}."
+                if available
+                else f"Remove {operation_id!r}; no {category.value} operations are registered."
+            ),
+        )
+        raise UnknownOperationError(diagnostics=[diagnostic])
+    if not entry.is_available():
+        extra = entry.required_extra or name
+        diagnostic = _diagnostic(
+            code="OPERATION_PROVIDER_UNAVAILABLE",
+            message=(
+                f"Provider {entry.provider!r} for {category.value} operation {name!r} "
+                "is not installed."
+            ),
+            location=location,
+            details={
+                "operation_id": operation_id,
+                "category": category.value,
+                "name": name,
+                "provider": entry.provider,
+                "extra": extra,
+            },
+            hint=f"Install the provider with `pip install labrecipe[{extra}]`.",
+        )
+        raise UnknownOperationError(diagnostics=[diagnostic])
+    return entry
+
+
+def _require_columns(recipe: Recipe, columns: tuple[str, ...], *, location: str) -> None:
+    declared = {column.name for column in recipe.columns}
+    missing = tuple(column for column in columns if column not in declared)
+    if missing:
+        diagnostic = _diagnostic(
+            code="COLUMN_REFERENCE_UNKNOWN",
+            message=f"Unknown column reference(s): {', '.join(missing)}.",
+            location=location,
+            details={"missing": list(missing), "available": sorted(declared)},
+            hint="Declare the columns or correct the operation column references.",
+        )
+        raise RecipeValidationError(diagnostics=[diagnostic])
+
+
+def _require_stage(stage: str, stages: list[str], *, location: str) -> None:
+    if stage not in stages:
+        diagnostic = _diagnostic(
+            code="STAGE_REFERENCE_UNKNOWN",
+            message=f"Stage {stage!r} is not available at this point in the recipe.",
+            location=location,
+            details={"stage": stage, "available": list(stages)},
+            hint="Reference raw or an output stage created by an earlier transform.",
+        )
+        raise RecipeValidationError(diagnostics=[diagnostic])
+
+
+def _planned(
+    *,
+    operation_id: str,
+    category: OperationCategory,
+    name: str,
+    entry: RegistryEntry,
+    source_stage: str,
+    output_stage: str | None,
+    parameters: Mapping[str, JsonValue],
+) -> PlannedOperation:
+    return PlannedOperation(
+        id=operation_id,
+        category=category,
+        name=name,
+        provider=entry.provider,
+        provider_version=entry.version,
+        source_stage=source_stage,
+        output_stage=output_stage,
+        parameters=MappingProxyType(dict(parameters)),
+    )
+
+
+def plan_recipe(
+    recipe_or_document: Recipe | RecipeDocument,
+    *,
+    registry: OperationRegistry | None = None,
+) -> ExecutionPlan:
+    """Resolve all static references and optional providers without opening source data."""
+
+    if isinstance(recipe_or_document, RecipeDocument):
+        recipe = recipe_or_document.resolved
+        recipe_hash = recipe_or_document.resolved_hash
+    else:
+        recipe = recipe_or_document
+        recipe_hash = None
+    registry = registry if registry is not None else default_registry()
+
+    stages = ["raw"]
+    planned: list[PlannedOperation] = []
+    for index, transform in enumerate(recipe.transforms):
+        base = f"transforms.{index}"
+        _require_stage(transform.input_stage, stages, location=f"{base}.input_stage")
+        if transform.output_stage in stages:
+            diagnostic = _diagnostic(
+                code="STAGE_OUTPUT_DUPLICATE",
+                message=f"Stage {transform.output_stage!r} is already defined.",
+                location=f"{base}.output_stage",
+                details={"stage": transform.output_stage},
+                hint="Give each transform output a new unique stage name.",
+            )
+            raise RecipeValidationError(diagnostics=[diagnostic])
+        _require_columns(recipe, transform.columns, location=f"{base}.columns")
+        entry = _resolve_operation(
+            registry,
+            category=OperationCategory.TRANSFORM,
+            name=transform.operation,
+            operation_id=transform.id,
+            location=f"{base}.operation",
+        )
+        planned.append(
+            _planned(
+                operation_id=transform.id,
+                category=OperationCategory.TRANSFORM,
+                name=transform.operation,
+                entry=entry,
+                source_stage=transform.input_stage,
+                output_stage=transform.output_stage,
+                parameters=transform.parameters,
+            )
+        )
+        stages.append(transform.output_stage)
+
+    analysis_ids: set[str] = set()
+    for index, analysis in enumerate(recipe.analyses):
+        base = f"analyses.{index}"
+        _require_stage(analysis.stage, stages, location=f"{base}.stage")
+        _require_columns(recipe, analysis.columns, location=f"{base}.columns")
+        entry = _resolve_operation(
+            registry,
+            category=OperationCategory.ANALYSIS,
+            name=analysis.operation,
+            operation_id=analysis.id,
+            location=f"{base}.operation",
+        )
+        planned.append(
+            _planned(
+                operation_id=analysis.id,
+                category=OperationCategory.ANALYSIS,
+                name=analysis.operation,
+                entry=entry,
+                source_stage=analysis.stage,
+                output_stage=None,
+                parameters=analysis.parameters,
+            )
+        )
+        analysis_ids.add(analysis.id)
+
+    for index, figure in enumerate(recipe.figures):
+        base = f"figures.{index}"
+        _require_stage(figure.stage, stages, location=f"{base}.stage")
+        _require_columns(recipe, figure.columns, location=f"{base}.columns")
+        missing_analyses = tuple(ref for ref in figure.analyses if ref not in analysis_ids)
+        if missing_analyses:
+            diagnostic = _diagnostic(
+                code="ANALYSIS_REFERENCE_UNKNOWN",
+                message=f"Unknown analysis reference(s): {', '.join(missing_analyses)}.",
+                location=f"{base}.analyses",
+                details={"missing": list(missing_analyses), "available": sorted(analysis_ids)},
+                hint="Reference an analysis declared earlier in the analyses list.",
+            )
+            raise RecipeValidationError(diagnostics=[diagnostic])
+        entry = _resolve_operation(
+            registry,
+            category=OperationCategory.FIGURE,
+            name=figure.operation,
+            operation_id=figure.id,
+            location=f"{base}.operation",
+        )
+        planned.append(
+            _planned(
+                operation_id=figure.id,
+                category=OperationCategory.FIGURE,
+                name=figure.operation,
+                entry=entry,
+                source_stage=figure.stage,
+                output_stage=None,
+                parameters=figure.parameters,
+            )
+        )
+
+    return ExecutionPlan(recipe_hash=recipe_hash, stages=tuple(stages), operations=tuple(planned))
+
