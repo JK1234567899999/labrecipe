@@ -7,6 +7,7 @@ from .models import (
     ColumnRole,
     ColumnSpec,
     FigureSpec,
+    NumericTolerance,
     OutputsConfig,
     ParserConfig,
     Recipe,
@@ -21,6 +22,7 @@ __all__ = [
     "ColumnRole",
     "ColumnSpec",
     "FigureSpec",
+    "NumericTolerance",
     "OutputsConfig",
     "ParserConfig",
     "Recipe",
@@ -34,4 +36,3 @@ __all__ = [
     "resolve_recipe",
     "validate_recipe",
 ]
-
