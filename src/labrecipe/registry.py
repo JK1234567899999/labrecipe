@@ -57,6 +57,8 @@ SchemaResolver = Callable[
     [tuple[ColumnSchema, ...], BaseModel], tuple[ColumnSchema, ...]
 ]
 TransformCallable = Callable[[Any, Any, BaseModel, tuple[Any, ...]], Any]
+AnalysisCallable = Callable[[Any, Any, BaseModel], Any]
+AnalysisColumnResolver = Callable[[BaseModel], tuple[str, ...]]
 RowSemantics = Literal["preserve", "filter", "reorder"]
 RowSemanticsResolver = Callable[[BaseModel], RowSemantics]
 
@@ -160,7 +162,43 @@ class TransformDescriptor:
         )
 
 
-type OperationEntry = RegistryEntry | TransformDescriptor
+@dataclass(frozen=True, slots=True)
+class AnalysisDescriptor:
+    """Executable typed analysis with an explicit input-column contract."""
+
+    name: str
+    parameter_model: type[BaseModel]
+    callable: AnalysisCallable
+    column_resolver: AnalysisColumnResolver
+    provider: str = "labrecipe"
+    version: str = "0.1.0"
+    api_version: str = "1"
+    required_extra: str | None = None
+    provider_import: str | None = None
+    category: OperationCategory = OperationCategory.ANALYSIS
+
+    def __post_init__(self) -> None:
+        if self.category is not OperationCategory.ANALYSIS:
+            raise ValueError("AnalysisDescriptor category must be analysis")
+        if not issubclass(self.parameter_model, BaseModel):
+            raise TypeError("analysis parameter_model must be a Pydantic model")
+
+    def is_available(self) -> bool:
+        return (
+            self.provider_import is None
+            or importlib.util.find_spec(self.provider_import) is not None
+        )
+
+    def validate_parameters(self, values: Mapping[str, Any]) -> BaseModel:
+        return self.parameter_model.model_validate_json(canonical_json(values))
+
+    def resolve_columns(self, parameters: object) -> tuple[str, ...]:
+        if not isinstance(parameters, self.parameter_model):
+            raise TypeError("analysis column resolution requires validated parameters")
+        return tuple(self.column_resolver(parameters))
+
+
+type OperationEntry = RegistryEntry | TransformDescriptor | AnalysisDescriptor
 
 
 class OperationRegistry:
@@ -195,8 +233,10 @@ class OperationRegistry:
 
 
 def default_registry() -> OperationRegistry:
-    """Return a fresh registry containing the curated built-in transform protocol."""
+    """Return a fresh registry containing all curated built-in operations."""
 
+    from .analyses.builtins import register_builtin_analyses
     from .transforms.builtins import register_builtin_transforms
 
-    return register_builtin_transforms(OperationRegistry())
+    registry = register_builtin_transforms(OperationRegistry())
+    return register_builtin_analyses(registry)

@@ -15,6 +15,7 @@ from .hashing import canonical_json, hash_bytes
 from .recipe.canonical import ProviderFact, RecipeDocument, ResolvedEvidence, resolve_evidence
 from .recipe.models import JsonValue, Recipe
 from .registry import (
+    AnalysisDescriptor,
     ColumnSchema,
     OperationCategory,
     OperationEntry,
@@ -133,7 +134,11 @@ def _resolve_operation(
 
 
 def _require_columns(
-    schema: tuple[ColumnSchema, ...], columns: tuple[str, ...], *, location: str
+    schema: tuple[ColumnSchema, ...],
+    columns: tuple[str, ...],
+    *,
+    location: str,
+    operation_id: str | None = None,
 ) -> None:
     declared = {column.name for column in schema}
     missing = tuple(column for column in columns if column not in declared)
@@ -142,19 +147,33 @@ def _require_columns(
             code="COLUMN_REFERENCE_UNKNOWN",
             message=f"Unknown column reference(s): {', '.join(missing)}.",
             location=location,
-            details={"missing": list(missing), "available": sorted(declared)},
+            details={
+                "missing": list(missing),
+                "available": sorted(declared),
+                **({"operation_id": operation_id} if operation_id is not None else {}),
+            },
             hint="Declare the columns or correct the operation column references.",
         )
         raise RecipeValidationError(diagnostics=[diagnostic])
 
 
-def _require_stage(stage: str, stages: list[str], *, location: str) -> None:
+def _require_stage(
+    stage: str,
+    stages: list[str],
+    *,
+    location: str,
+    operation_id: str | None = None,
+) -> None:
     if stage not in stages:
         diagnostic = _diagnostic(
             code="STAGE_REFERENCE_UNKNOWN",
             message=f"Stage {stage!r} is not available at this point in the recipe.",
             location=location,
-            details={"stage": stage, "available": list(stages)},
+            details={
+                "stage": stage,
+                "available": list(stages),
+                **({"operation_id": operation_id} if operation_id is not None else {}),
+            },
             hint="Reference raw or an output stage created by an earlier transform.",
         )
         raise RecipeValidationError(diagnostics=[diagnostic])
@@ -196,7 +215,7 @@ def _parameter_column_values(value: Any, *, mapping_side: str) -> tuple[str, ...
 
 
 def _descriptor_parameters(
-    entry: TransformDescriptor,
+    entry: TransformDescriptor | AnalysisDescriptor,
     parameters: Mapping[str, JsonValue],
     *,
     location: str,
@@ -206,10 +225,10 @@ def _descriptor_parameters(
     except ValidationError as exc:
         diagnostic = _diagnostic(
             code="OPERATION_PARAMETERS_INVALID",
-            message=f"Parameters for transform {entry.name!r} are invalid: {exc}.",
+            message=f"Parameters for {entry.category.value} {entry.name!r} are invalid: {exc}.",
             location=location,
             details={"operation": entry.name, "errors": exc.errors(include_url=False)},
-            hint="Use only the typed parameters declared by this transform.",
+            hint=f"Use only the typed parameters declared by this {entry.category.value}.",
         )
         raise RecipeValidationError(diagnostics=[diagnostic]) from exc
     dumped = resolved.model_dump(mode="json", exclude_none=False, warnings="error")
@@ -335,9 +354,11 @@ def plan_recipe(
     analysis_ids: set[str] = set()
     for index, analysis in enumerate(recipe.analyses):
         base = f"analyses.{index}"
-        _require_stage(analysis.stage, stages, location=f"{base}.stage")
-        _require_columns(
-            stage_schemas[analysis.stage], analysis.columns, location=f"{base}.columns"
+        _require_stage(
+            analysis.stage,
+            stages,
+            location=f"{base}.stage",
+            operation_id=analysis.id,
         )
         entry = _resolve_operation(
             registry,
@@ -346,6 +367,27 @@ def plan_recipe(
             operation_id=analysis.id,
             location=f"{base}.operation",
         )
+        if isinstance(entry, AnalysisDescriptor):
+            typed_parameters, effective_parameters = _descriptor_parameters(
+                entry, analysis.parameters, location=f"{base}.parameters"
+            )
+            analysis_columns = tuple(
+                dict.fromkeys((*analysis.columns, *entry.resolve_columns(typed_parameters)))
+            )
+            _require_columns(
+                stage_schemas[analysis.stage],
+                analysis_columns,
+                location=f"{base}.columns",
+                operation_id=analysis.id,
+            )
+        else:
+            _require_columns(
+                stage_schemas[analysis.stage],
+                analysis.columns,
+                location=f"{base}.columns",
+                operation_id=analysis.id,
+            )
+            effective_parameters = analysis.parameters
         planned.append(
             _planned(
                 operation_id=analysis.id,
@@ -354,7 +396,7 @@ def plan_recipe(
                 entry=entry,
                 source_stage=analysis.stage,
                 output_stage=None,
-                parameters=analysis.parameters,
+                parameters=effective_parameters,
             )
         )
         analysis_ids.add(analysis.id)
