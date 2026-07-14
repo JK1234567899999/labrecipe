@@ -56,6 +56,7 @@ include = ["/src", "/tests", "/pyproject.toml", "/README.md", "/LICENSE"]
 addopts = "--strict-config --strict-markers"
 testpaths = ["tests"]
 pythonpath = ["src"]
+markers = ["excel: tests requiring the optional LabRecipe Excel providers"]
 
 [tool.ruff]
 target-version = "py312"
