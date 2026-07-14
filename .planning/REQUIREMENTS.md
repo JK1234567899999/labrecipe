@@ -108,16 +108,57 @@
 
 ## Traceability
 
-Roadmap creation will map every v1 requirement to exactly one phase.
+Every v1 requirement is owned by exactly one roadmap phase.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
+| ING-01 | Phase 1 | Pending |
+| ING-02 | Phase 4 | Pending |
+| ING-03 | Phase 1 | Pending |
+| ING-04 | Phase 1 | Pending |
+| REC-01 | Phase 1 | Pending |
+| REC-02 | Phase 1 | Pending |
+| REC-03 | Phase 1 | Pending |
+| REC-04 | Phase 1 | Pending |
+| QUAL-01 | Phase 1 | Pending |
+| QUAL-02 | Phase 1 | Pending |
+| QUAL-03 | Phase 1 | Pending |
+| QUAL-04 | Phase 1 | Pending |
+| QUAL-05 | Phase 1 | Pending |
+| TRN-01 | Phase 2 | Pending |
+| TRN-02 | Phase 2 | Pending |
+| TRN-03 | Phase 2 | Pending |
+| TRN-04 | Phase 2 | Pending |
+| TRN-05 | Phase 2 | Pending |
+| TRN-06 | Phase 2 | Pending |
+| TRN-07 | Phase 2 | Pending |
+| TRN-08 | Phase 2 | Pending |
+| ANL-01 | Phase 3 | Pending |
+| ANL-02 | Phase 3 | Pending |
+| ANL-03 | Phase 3 | Pending |
+| ANL-04 | Phase 3 | Pending |
+| VIZ-01 | Phase 3 | Pending |
+| VIZ-02 | Phase 3 | Pending |
+| VIZ-03 | Phase 3 | Pending |
+| EVD-01 | Phase 4 | Pending |
+| EVD-02 | Phase 4 | Pending |
+| EVD-03 | Phase 4 | Pending |
+| EVD-04 | Phase 4 | Pending |
+| EVD-05 | Phase 4 | Pending |
+| EVD-06 | Phase 4 | Pending |
+| API-01 | Phase 4 | Pending |
+| API-02 | Phase 4 | Pending |
+| API-03 | Phase 4 | Pending |
+| OSS-01 | Phase 5 | Pending |
+| OSS-02 | Phase 5 | Pending |
+| OSS-03 | Phase 5 | Pending |
+| OSS-04 | Phase 5 | Pending |
 
 **Coverage:**
 - v1 requirements: 41 total
-- Mapped to phases: 0
-- Unmapped: 41 ⚠️
+- Mapped to phases: 41
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-07-14*
-*Last updated: 2026-07-14 after initial research*
+*Last updated: 2026-07-14 after roadmap creation*
