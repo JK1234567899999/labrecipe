@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: in_progress
-stopped_at: Completed 04-02-PLAN.md
-last_updated: "2026-07-14T10:58:55.000Z"
+stopped_at: Completed 04-03-PLAN.md
+last_updated: "2026-07-14T11:10:12.000Z"
 last_activity: 2026-07-14
 progress:
   total_phases: 5
   completed_phases: 3
   total_plans: 18
-  completed_plans: 13
-  percent: 72
+  completed_plans: 14
+  percent: 78
 ---
 
 # Project State
@@ -26,19 +26,19 @@ See: .planning/PROJECT.md (updated 2026-07-14)
 ## Current Position
 
 Phase: 04 of 5 (deterministic evidence bundle and user surfaces)
-Plan: 2 of 4 complete
-Status: Plan 04-02 complete — ready to execute 04-03
+Plan: 3 of 4 complete
+Status: Plan 04-03 complete — ready to execute 04-04
 Last activity: 2026-07-14
 
-Progress: [███████░░░] 72%
+Progress: [████████░░] 78%
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 13
+- Total plans completed: 14
 - Average duration: 12 min
-- Total execution time: 152 min
+- Total execution time: 164 min
 
 **By Phase:**
 
@@ -47,12 +47,12 @@ Progress: [███████░░░] 72%
 | Phase 1 | 4 | 21 min | 5 min |
 | Phase 2 | 4 | 64 min | 16 min |
 | Phase 3 | 3 | 39 min | 13 min |
-| Phase 4 | 2 | 28 min | 14 min |
+| Phase 4 | 3 | 40 min | 13 min |
 
 **Recent Trend:**
 
-- Last 5 plans: 03-01 (15 min), 03-02 (14 min), 03-03 (10 min), 04-01 (12 min), 04-02 (16 min)
-- Trend: Phase 4 now has stable logical bytes, RNG, and trace-complete manifest contracts
+- Last 5 plans: 03-02 (14 min), 03-03 (10 min), 04-01 (12 min), 04-02 (16 min), 04-03 (12 min)
+- Trend: Phase 4 now has complete deterministic bundles and atomic no-overwrite publication
 
 *Updated after each plan completion*
 | Phase 02 P04 | 14 min | 2 tasks | 10 files |
@@ -61,6 +61,7 @@ Progress: [███████░░░] 72%
 | Phase 03 P03 | 10 min | 3 tasks | 13 files |
 | Phase 04 P01 | 12 min | 2 tasks | 7 files |
 | Phase 04 P02 | 16 min | 2 tasks | 12 files |
+| Phase 04 P03 | 12 min | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -92,6 +93,8 @@ Recent roadmap decisions affecting current work:
 - [Phase 04]: Validate exact logical structure and masks before reference-oriented numeric tolerances. — Numerical closeness cannot hide schema, unit, identity, or missingness drift.
 - [Phase 04]: Derive each stochastic stream from the run seed, operation category, and stable ID. — Operation ordering and global NumPy state cannot change its random sequence.
 - [Phase 04]: Require every scientific artifact to trace through a named stage and lineage to raw and resolved recipe hashes. — Incomplete evidence cannot enter a complete manifest.
+- [Phase 04]: Build every non-manifest artifact as immutable bytes before any output path is allocated. — Inventory and scientific trace failures remain filesystem-free.
+- [Phase 04]: Publish only with same-parent OS no-replace primitives after manifest-last disk validation. — A target directory is either absent or a complete immutable success.
 
 ### Pending Todos
 
@@ -104,6 +107,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-14T10:58:55.000Z
-Stopped at: Completed 04-02-PLAN.md
+Last session: 2026-07-14T11:10:12.000Z
+Stopped at: Completed 04-03-PLAN.md
 Resume file: None
