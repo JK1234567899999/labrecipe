@@ -2,8 +2,8 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: verifying
-stopped_at: Phase 5 verified — ready for milestone audit
+status: completing
+stopped_at: Milestone v1.0 audit passed — ready for completion
 last_updated: "2026-07-14T12:29:57.765Z"
 last_activity: 2026-07-14
 progress:
@@ -27,7 +27,7 @@ See: .planning/PROJECT.md (updated 2026-07-14)
 
 Phase: 05 of 5 (real data validation and release hardening)
 Plan: 3 of 3 complete
-Status: Phase 5 verified — ready for milestone audit
+Status: Milestone v1.0 audit passed — ready for completion
 Last activity: 2026-07-14
 
 Progress: [██████████] 100%
@@ -123,5 +123,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-07-14T12:24:01.317Z
-Stopped at: Phase 5 verified — ready for milestone audit
+Stopped at: Milestone v1.0 audit passed — ready for completion
 Resume file: None
