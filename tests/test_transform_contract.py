@@ -5,10 +5,19 @@ from dataclasses import replace
 
 import pandas as pd
 import pytest
+from pydantic import BaseModel, ConfigDict
 
 from labrecipe.data.models import ColumnMetadata, ParserFacts
 from labrecipe.diagnostics import Diagnostic, DiagnosticSeverity
-from labrecipe.recipe.models import ColumnRole
+from labrecipe.errors import RecipeValidationError
+from labrecipe.plan import plan_recipe
+from labrecipe.recipe.models import ColumnRole, Recipe
+from labrecipe.registry import (
+    ColumnSchema,
+    ColumnSchemaEffect,
+    OperationRegistry,
+    TransformDescriptor,
+)
 from labrecipe.transforms.lineage import derive_lineage_id, raw_lineage_id
 from labrecipe.transforms.models import (
     FrameSnapshot,
@@ -212,3 +221,139 @@ def test_transform_record_is_complete_json_safe_and_delta_checked() -> None:
         MethodEvidence("bad", {"value": float("nan")})
     with pytest.raises(ValueError):
         replace(record, effective_parameters={"value": float("inf")})
+
+
+class ScaleParams(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid", strict=True)
+
+    factor: float = 1.0
+
+
+class EmptyParams(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid", strict=True)
+
+
+def unused_operation(*args):
+    raise AssertionError("planning must not call transform implementations")
+
+
+def transform_recipe(transforms: list[dict[str, object]]) -> Recipe:
+    return Recipe.model_validate(
+        {
+            "schema_version": 1,
+            "source": {"path": "data.csv", "format": "csv"},
+            "columns": [
+                {"name": "time", "role": "axis", "unit": "s"},
+                {"name": "signal", "role": "signal", "unit": "V"},
+            ],
+            "transforms": transforms,
+        }
+    )
+
+
+def transform_registry(*descriptors: TransformDescriptor) -> OperationRegistry:
+    return OperationRegistry(descriptors)
+
+
+def descriptor(
+    name: str,
+    *,
+    model: type[BaseModel] = EmptyParams,
+    effect: ColumnSchemaEffect | None = None,
+) -> TransformDescriptor:
+    return TransformDescriptor(
+        name=name,
+        parameter_model=model,
+        callable=unused_operation,
+        row_semantics="preserve",
+        schema_effect=effect or ColumnSchemaEffect("preserve"),
+    )
+
+
+@pytest.mark.parametrize(
+    "parameters",
+    [{"factor": "wrong"}, {"factor": 2.0, "surprise": True}],
+)
+def test_registry_parameter_models_reject_invalid_fields_during_planning(
+    parameters: dict[str, object],
+) -> None:
+    recipe = transform_recipe(
+        [
+            {
+                "id": "scale",
+                "operation": "fake.scale",
+                "output_stage": "scaled",
+                "parameters": parameters,
+            }
+        ]
+    )
+
+    with pytest.raises(RecipeValidationError) as caught:
+        plan_recipe(
+            recipe,
+            registry=transform_registry(descriptor("fake.scale", model=ScaleParams)),
+        )
+
+    assert caught.value.diagnostics[0].code == "OPERATION_PARAMETERS_INVALID"
+
+
+def test_planner_propagates_schema_and_rejects_forward_old_column_reference() -> None:
+    rename = descriptor(
+        "fake.rename",
+        effect=ColumnSchemaEffect("rename", renames=(("signal", "renamed"),)),
+    )
+    scale = descriptor("fake.scale", model=ScaleParams)
+    valid = transform_recipe(
+        [
+            {
+                "id": "rename",
+                "operation": "fake.rename",
+                "output_stage": "renamed_stage",
+                "columns": ["signal"],
+            },
+            {
+                "id": "scale",
+                "operation": "fake.scale",
+                "input_stage": "renamed_stage",
+                "output_stage": "final",
+                "columns": ["renamed"],
+                "parameters": {"factor": 2.0},
+            },
+        ]
+    )
+    result = plan_recipe(valid, registry=transform_registry(rename, scale))
+    assert [item.name for item in result.stage_schemas["final"]] == ["time", "renamed"]
+
+    invalid_mapping = valid.model_dump(mode="json")
+    invalid_mapping["transforms"][1]["columns"] = ["signal"]
+    invalid = Recipe.model_validate(invalid_mapping)
+    with pytest.raises(RecipeValidationError) as caught:
+        plan_recipe(invalid, registry=transform_registry(rename, scale))
+    assert caught.value.diagnostics[0].code == "COLUMN_REFERENCE_UNKNOWN"
+
+
+@pytest.mark.parametrize(
+    "effect",
+    [
+        ColumnSchemaEffect(
+            "add",
+            additions=(ColumnSchema("signal", ColumnRole.SIGNAL, "V", False),),
+        ),
+        ColumnSchemaEffect(
+            "preserve",
+            unit_updates=(("signal", "s"),),
+            require_compatible_units=True,
+        ),
+    ],
+)
+def test_planner_rejects_output_collision_and_incompatible_unit_effect(
+    effect: ColumnSchemaEffect,
+) -> None:
+    recipe = transform_recipe(
+        [{"id": "bad", "operation": "fake.bad", "output_stage": "bad"}]
+    )
+
+    with pytest.raises(RecipeValidationError) as caught:
+        plan_recipe(recipe, registry=transform_registry(descriptor("fake.bad", effect=effect)))
+
+    assert caught.value.diagnostics[0].code == "COLUMN_SCHEMA_EFFECT_INVALID"

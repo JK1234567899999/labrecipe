@@ -3,10 +3,16 @@
 from __future__ import annotations
 
 import importlib.util
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 from types import MappingProxyType
+from typing import Any, Literal
+
+from pydantic import BaseModel
+
+from .recipe.models import ColumnRole
+from .units import units_compatible
 
 
 class OperationCategory(StrEnum):
@@ -23,6 +29,7 @@ class RegistryEntry:
     name: str
     provider: str = "labrecipe"
     version: str = "0.1.0"
+    api_version: str = "1"
     required_extra: str | None = None
     provider_import: str | None = None
 
@@ -35,15 +42,126 @@ class RegistryEntry:
         )
 
 
+@dataclass(frozen=True, slots=True)
+class ColumnSchema:
+    """I/O-free ordered column role and unit facts propagated by planning."""
+
+    name: str
+    role: ColumnRole
+    unit: str | None
+    unitless: bool
+
+
+SchemaResolver = Callable[
+    [tuple[ColumnSchema, ...], BaseModel], tuple[ColumnSchema, ...]
+]
+TransformCallable = Callable[[Any, Any, BaseModel, tuple[Any, ...]], Any]
+
+
+@dataclass(frozen=True, slots=True)
+class ColumnSchemaEffect:
+    """Declared deterministic column effect for one transform descriptor."""
+
+    kind: Literal["preserve", "add", "drop", "rename"]
+    additions: tuple[ColumnSchema, ...] = ()
+    drops: tuple[str, ...] = ()
+    renames: tuple[tuple[str, str], ...] = ()
+    unit_updates: tuple[tuple[str, str | None], ...] = ()
+    require_compatible_units: bool = False
+    resolver: SchemaResolver | None = None
+
+    def resolve(
+        self, schema: tuple[ColumnSchema, ...], parameters: BaseModel
+    ) -> tuple[ColumnSchema, ...]:
+        if self.resolver is not None:
+            return self.resolver(schema, parameters)
+        columns = list(schema)
+        names = [item.name for item in columns]
+        if self.kind == "add":
+            collisions = [item.name for item in self.additions if item.name in names]
+            if collisions:
+                raise ValueError(f"added column already exists: {', '.join(collisions)}")
+            columns.extend(self.additions)
+        elif self.kind == "drop":
+            missing = [name for name in self.drops if name not in names]
+            if missing:
+                raise ValueError(f"dropped column does not exist: {', '.join(missing)}")
+            columns = [item for item in columns if item.name not in self.drops]
+        elif self.kind == "rename":
+            mapping = dict(self.renames)
+            missing = [name for name in mapping if name not in names]
+            if missing:
+                raise ValueError(f"renamed column does not exist: {', '.join(missing)}")
+            resulting = [mapping.get(name, name) for name in names]
+            if len(set(resulting)) != len(resulting):
+                raise ValueError("rename effect creates duplicate output columns")
+            columns = [
+                ColumnSchema(mapping.get(item.name, item.name), item.role, item.unit, item.unitless)
+                for item in columns
+            ]
+        by_name = {item.name: item for item in columns}
+        for name, unit in self.unit_updates:
+            if name not in by_name:
+                raise ValueError(f"unit-update column does not exist: {name}")
+            previous = by_name[name]
+            if (
+                self.require_compatible_units
+                and previous.unit is not None
+                and unit is not None
+                and not units_compatible(previous.unit, unit)
+            ):
+                raise ValueError(f"unit {unit!r} is incompatible with {previous.unit!r}")
+            by_name[name] = ColumnSchema(name, previous.role, unit, unit is None)
+        return tuple(by_name[item.name] for item in columns)
+
+
+@dataclass(frozen=True, slots=True)
+class TransformDescriptor:
+    """Executable typed transform registration with explicit scientific effects."""
+
+    name: str
+    parameter_model: type[BaseModel]
+    callable: TransformCallable
+    row_semantics: Literal["preserve", "filter", "reorder"]
+    schema_effect: ColumnSchemaEffect
+    provider: str = "labrecipe"
+    version: str = "0.1.0"
+    api_version: str = "1"
+    required_extra: str | None = None
+    provider_import: str | None = None
+    input_parameter_fields: tuple[str, ...] = ()
+    output_parameter_fields: tuple[str, ...] = ()
+    preconditions: tuple[str, ...] = ()
+    category: OperationCategory = OperationCategory.TRANSFORM
+
+    def __post_init__(self) -> None:
+        if self.category is not OperationCategory.TRANSFORM:
+            raise ValueError("TransformDescriptor category must be transform")
+        if not issubclass(self.parameter_model, BaseModel):
+            raise TypeError("transform parameter_model must be a Pydantic model")
+
+    def is_available(self) -> bool:
+        return (
+            self.provider_import is None
+            or importlib.util.find_spec(self.provider_import) is not None
+        )
+
+    def validate_parameters(self, values: Mapping[str, Any]) -> BaseModel:
+        return self.parameter_model.model_validate(dict(values))
+
+
+type OperationEntry = RegistryEntry | TransformDescriptor
+
+
 class OperationRegistry:
     """Deterministic in-process registry; third-party discovery is intentionally absent."""
 
-    def __init__(self, entries: Iterable[RegistryEntry] = ()) -> None:
-        self._entries: dict[tuple[OperationCategory, str], RegistryEntry] = {}
+    def __init__(self, entries: Iterable[OperationEntry] = ()) -> None:
+        self._entries: dict[tuple[OperationCategory, str], OperationEntry] = {}
         for entry in entries:
             self.register(entry)
 
-    def register(self, entry: RegistryEntry) -> None:
+    def register(self, entry: OperationEntry) -> None:
         """Register exactly one category/name pair and reject collisions."""
 
         key = (entry.category, entry.name)
@@ -55,14 +173,14 @@ class OperationRegistry:
             )
         self._entries[key] = entry
 
-    def get(self, category: OperationCategory, name: str) -> RegistryEntry | None:
+    def get(self, category: OperationCategory, name: str) -> OperationEntry | None:
         return self._entries.get((category, name))
 
     def available_names(self, category: OperationCategory) -> tuple[str, ...]:
         return tuple(sorted(name for kind, name in self._entries if kind is category))
 
     @property
-    def entries(self) -> MappingProxyType[tuple[OperationCategory, str], RegistryEntry]:
+    def entries(self) -> MappingProxyType[tuple[OperationCategory, str], OperationEntry]:
         return MappingProxyType(self._entries)
 
 

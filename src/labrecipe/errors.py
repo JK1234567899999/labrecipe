@@ -62,3 +62,24 @@ class DataValidationError(LabRecipeError):
 
     default_message = "The source data failed validation."
 
+
+class TransformError(LabRecipeError):
+    """Raised when a transform cannot produce one complete valid output stage."""
+
+    default_message = "A transform failed before its output stage could be published."
+
+    def __init__(
+        self,
+        message: str | None = None,
+        *,
+        diagnostics: Iterable[Diagnostic] = (),
+        step_id: str | None = None,
+        group_key: tuple[tuple[str, str], ...] = (),
+        stage_store: object | None = None,
+        records: tuple[object, ...] = (),
+    ) -> None:
+        self.step_id = step_id
+        self.group_key = group_key
+        self.stage_store = stage_store
+        self.records = records
+        super().__init__(message, diagnostics=diagnostics)

@@ -2,16 +2,26 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
+from typing import Any
+
+from pydantic import BaseModel, ValidationError
 
 from .diagnostics import Diagnostic, DiagnosticSeverity
 from .errors import RecipeValidationError, UnknownOperationError
 from .hashing import canonical_json, hash_bytes
 from .recipe.canonical import ProviderFact, RecipeDocument, ResolvedEvidence, resolve_evidence
 from .recipe.models import JsonValue, Recipe
-from .registry import OperationCategory, OperationRegistry, RegistryEntry, default_registry
+from .registry import (
+    ColumnSchema,
+    OperationCategory,
+    OperationEntry,
+    OperationRegistry,
+    TransformDescriptor,
+    default_registry,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,8 +46,12 @@ class ExecutionPlan:
 
     recipe_hash: str | None
     stages: tuple[str, ...]
+    stage_schemas: Mapping[str, tuple[ColumnSchema, ...]]
     operations: tuple[PlannedOperation, ...]
     resolved: ResolvedEvidence
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "stage_schemas", MappingProxyType(dict(self.stage_schemas)))
 
     @property
     def resolved_hash(self) -> str:
@@ -75,7 +89,7 @@ def _resolve_operation(
     name: str,
     operation_id: str,
     location: str,
-) -> RegistryEntry:
+) -> OperationEntry:
     entry = registry.get(category, name)
     if entry is None:
         available = registry.available_names(category)
@@ -118,8 +132,10 @@ def _resolve_operation(
     return entry
 
 
-def _require_columns(recipe: Recipe, columns: tuple[str, ...], *, location: str) -> None:
-    declared = {column.name for column in recipe.columns}
+def _require_columns(
+    schema: tuple[ColumnSchema, ...], columns: tuple[str, ...], *, location: str
+) -> None:
+    declared = {column.name for column in schema}
     missing = tuple(column for column in columns if column not in declared)
     if missing:
         diagnostic = _diagnostic(
@@ -149,7 +165,7 @@ def _planned(
     operation_id: str,
     category: OperationCategory,
     name: str,
-    entry: RegistryEntry,
+    entry: OperationEntry,
     source_stage: str,
     output_stage: str | None,
     parameters: Mapping[str, JsonValue],
@@ -160,12 +176,88 @@ def _planned(
         name=name,
         provider=entry.provider,
         provider_version=entry.version,
-        provider_api=entry.provider_import,
+        provider_api=entry.api_version,
         optional_extra=entry.required_extra,
         source_stage=source_stage,
         output_stage=output_stage,
         parameters=MappingProxyType(dict(parameters)),
     )
+
+
+def _parameter_column_values(value: Any, *, mapping_side: str) -> tuple[str, ...]:
+    if isinstance(value, str):
+        return (value,)
+    if isinstance(value, Mapping):
+        selected = value.keys() if mapping_side == "keys" else value.values()
+        return tuple(str(item) for item in selected)
+    if isinstance(value, Sequence) and not isinstance(value, str | bytes | bytearray):
+        return tuple(str(item) for item in value)
+    raise ValueError("column parameter must be a string, sequence, or mapping")
+
+
+def _descriptor_parameters(
+    entry: TransformDescriptor,
+    parameters: Mapping[str, JsonValue],
+    *,
+    location: str,
+) -> tuple[BaseModel, Mapping[str, JsonValue]]:
+    try:
+        resolved = entry.validate_parameters(parameters)
+    except ValidationError as exc:
+        diagnostic = _diagnostic(
+            code="OPERATION_PARAMETERS_INVALID",
+            message=f"Parameters for transform {entry.name!r} are invalid: {exc}.",
+            location=location,
+            details={"operation": entry.name, "errors": exc.errors(include_url=False)},
+            hint="Use only the typed parameters declared by this transform.",
+        )
+        raise RecipeValidationError(diagnostics=[diagnostic]) from exc
+    dumped = resolved.model_dump(mode="json", exclude_none=False, warnings="error")
+    return resolved, MappingProxyType(dict(dumped))
+
+
+def _resolve_transform_schema(
+    entry: TransformDescriptor,
+    input_schema: tuple[ColumnSchema, ...],
+    parameters: BaseModel,
+    *,
+    recipe_columns: tuple[str, ...],
+    location: str,
+) -> tuple[ColumnSchema, ...]:
+    input_references = list(recipe_columns)
+    for field in entry.input_parameter_fields:
+        input_references.extend(
+            _parameter_column_values(getattr(parameters, field), mapping_side="keys")
+        )
+    _require_columns(input_schema, tuple(input_references), location=location)
+    try:
+        output = entry.schema_effect.resolve(input_schema, parameters)
+    except (TypeError, ValueError) as exc:
+        diagnostic = _diagnostic(
+            code="COLUMN_SCHEMA_EFFECT_INVALID",
+            message=f"Transform {entry.name!r} has an invalid column effect: {exc}.",
+            location=location,
+            details={"operation": entry.name, "effect": entry.schema_effect.kind},
+            hint="Correct input/output columns, collisions, rename/drop rules, or units.",
+        )
+        raise RecipeValidationError(diagnostics=[diagnostic]) from exc
+    output_names = {column.name for column in output}
+    output_references: list[str] = []
+    for field in entry.output_parameter_fields:
+        output_references.extend(
+            _parameter_column_values(getattr(parameters, field), mapping_side="values")
+        )
+    missing_outputs = [name for name in output_references if name not in output_names]
+    if missing_outputs:
+        diagnostic = _diagnostic(
+            code="COLUMN_SCHEMA_OUTPUT_MISSING",
+            message=f"Transform {entry.name!r} did not declare output columns.",
+            location=location,
+            details={"missing": missing_outputs, "available": sorted(output_names)},
+            hint="Make the descriptor schema effect match its typed output parameters.",
+        )
+        raise RecipeValidationError(diagnostics=[diagnostic])
+    return output
 
 
 def plan_recipe(
@@ -185,6 +277,11 @@ def plan_recipe(
     registry = registry if registry is not None else default_registry()
 
     stages = ["raw"]
+    raw_schema = tuple(
+        ColumnSchema(column.name, column.role, column.unit, column.unitless)
+        for column in recipe.columns
+    )
+    stage_schemas: dict[str, tuple[ColumnSchema, ...]] = {"raw": raw_schema}
     planned: list[PlannedOperation] = []
     for index, transform in enumerate(recipe.transforms):
         base = f"transforms.{index}"
@@ -198,7 +295,6 @@ def plan_recipe(
                 hint="Give each transform output a new unique stage name.",
             )
             raise RecipeValidationError(diagnostics=[diagnostic])
-        _require_columns(recipe, transform.columns, location=f"{base}.columns")
         entry = _resolve_operation(
             registry,
             category=OperationCategory.TRANSFORM,
@@ -206,6 +302,22 @@ def plan_recipe(
             operation_id=transform.id,
             location=f"{base}.operation",
         )
+        input_schema = stage_schemas[transform.input_stage]
+        if isinstance(entry, TransformDescriptor):
+            typed_parameters, effective_parameters = _descriptor_parameters(
+                entry, transform.parameters, location=f"{base}.parameters"
+            )
+            output_schema = _resolve_transform_schema(
+                entry,
+                input_schema,
+                typed_parameters,
+                recipe_columns=transform.columns,
+                location=f"{base}.columns",
+            )
+        else:
+            _require_columns(input_schema, transform.columns, location=f"{base}.columns")
+            effective_parameters = transform.parameters
+            output_schema = input_schema
         planned.append(
             _planned(
                 operation_id=transform.id,
@@ -214,16 +326,19 @@ def plan_recipe(
                 entry=entry,
                 source_stage=transform.input_stage,
                 output_stage=transform.output_stage,
-                parameters=transform.parameters,
+                parameters=effective_parameters,
             )
         )
         stages.append(transform.output_stage)
+        stage_schemas[transform.output_stage] = output_schema
 
     analysis_ids: set[str] = set()
     for index, analysis in enumerate(recipe.analyses):
         base = f"analyses.{index}"
         _require_stage(analysis.stage, stages, location=f"{base}.stage")
-        _require_columns(recipe, analysis.columns, location=f"{base}.columns")
+        _require_columns(
+            stage_schemas[analysis.stage], analysis.columns, location=f"{base}.columns"
+        )
         entry = _resolve_operation(
             registry,
             category=OperationCategory.ANALYSIS,
@@ -247,7 +362,7 @@ def plan_recipe(
     for index, figure in enumerate(recipe.figures):
         base = f"figures.{index}"
         _require_stage(figure.stage, stages, location=f"{base}.stage")
-        _require_columns(recipe, figure.columns, location=f"{base}.columns")
+        _require_columns(stage_schemas[figure.stage], figure.columns, location=f"{base}.columns")
         missing_analyses = tuple(ref for ref in figure.analyses if ref not in analysis_ids)
         if missing_analyses:
             diagnostic = _diagnostic(
@@ -293,6 +408,7 @@ def plan_recipe(
     return ExecutionPlan(
         recipe_hash=recipe_hash,
         stages=tuple(stages),
+        stage_schemas=stage_schemas,
         operations=operations,
         resolved=resolve_evidence(recipe, providers),
     )

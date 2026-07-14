@@ -10,6 +10,7 @@ from .models import (
     TransformRecord,
     TransformRunResult,
 )
+from .runner import run_transforms
 
 __all__ = [
     "FrameSnapshot",
@@ -21,4 +22,5 @@ __all__ = [
     "TransformRunResult",
     "derive_lineage_id",
     "raw_lineage_id",
+    "run_transforms",
 ]
