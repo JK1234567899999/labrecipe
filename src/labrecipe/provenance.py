@@ -105,6 +105,7 @@ class ArtifactSpec(FrozenRecord):
     columns: tuple[str, ...] = ()
     equivalence: EquivalencePolicy | None = None
     source_references: tuple[StageReference, ...] = ()
+    evidence: Mapping[str, Any] = Field(default_factory=dict)
 
     @field_validator("path")
     @classmethod
@@ -115,6 +116,15 @@ class ArtifactSpec(FrozenRecord):
         if path.is_absolute() or ".." in path.parts or value in {"", "."}:
             raise ValueError("artifact path must be safe and relative")
         return path.as_posix()
+
+    @field_validator("evidence", mode="after")
+    @classmethod
+    def freeze_evidence(cls, value: Mapping[str, Any]) -> Mapping[str, Any]:
+        return MappingProxyType(dict(value))
+
+    @field_serializer("evidence")
+    def serialize_evidence(self, value: Mapping[str, Any]) -> dict[str, Any]:
+        return dict(value)
 
     @model_validator(mode="after")
     def validate_trace_fields(self) -> ArtifactSpec:
@@ -720,7 +730,9 @@ def validate_manifest(
                 "Attach exact logical policy and complete source references.",
             )
         step = steps.get(artifact.generator_id)
-        if artifact.kind in {"metrics", "analysis_table"} and (
+        if artifact.kind == "metrics" and artifact.generating_step == "report":
+            step = None
+        elif artifact.kind in {"metrics", "analysis_table"} and (
             step is None or step.kind != "analysis"
         ):
             _fail(

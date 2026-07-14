@@ -89,3 +89,27 @@ class SerializationError(LabRecipeError):
     """Raised when a logical artifact cannot satisfy its deterministic contract."""
 
     default_message = "A logical artifact could not be serialized or compared safely."
+
+
+class ArtifactError(LabRecipeError):
+    """Base failure for deterministic bundle assembly and storage."""
+
+    default_message = "The evidence bundle could not be assembled or published."
+
+
+class OutputExistsError(ArtifactError):
+    """Raised when a target exists before or races atomic publication."""
+
+    default_message = "The output target already exists and will not be overwritten."
+
+
+class InventoryError(ArtifactError):
+    """Raised when expected and actual bundle inventories disagree."""
+
+    default_message = "The evidence bundle inventory is incomplete or inconsistent."
+
+
+class PublishError(ArtifactError):
+    """Raised when contained staging or atomic publication fails."""
+
+    default_message = "The complete evidence bundle could not be published atomically."

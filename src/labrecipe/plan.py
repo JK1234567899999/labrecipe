@@ -287,19 +287,19 @@ def _resolve_outputs(
         raise RecipeValidationError(diagnostics=[diagnostic])
 
     overrides = recipe.outputs.numeric_tolerances
-    unknown_tolerance_stages = tuple(stage for stage in overrides if stage not in selected)
+    unknown_tolerance_stages = tuple(stage for stage in overrides if stage not in stages)
     if unknown_tolerance_stages:
         diagnostic = _diagnostic(
             code="OUTPUT_TOLERANCE_STAGE_UNKNOWN",
             message="Numeric tolerances reference an unselected output stage.",
             location="outputs.numeric_tolerances",
-            details={"stages": list(unknown_tolerance_stages), "selected": list(selected)},
-            hint="Declare tolerances only for selected output stages.",
+            details={"stages": list(unknown_tolerance_stages), "available": list(stages)},
+            hint="Declare tolerances only for available named stages.",
         )
         raise RecipeValidationError(diagnostics=[diagnostic])
 
     resolved: dict[str, dict[str, NumericTolerance]] = {}
-    for stage in selected:
+    for stage in stages:
         schema = schemas[stage]
         names = {column.name for column in schema}
         stage_overrides = overrides.get(stage, {})
