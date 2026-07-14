@@ -34,8 +34,8 @@ created: 2026-07-14
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
 | 04-01-01 | 01 | 1 | ING-02 | schema/component | `.venv/bin/python -m pytest tests/test_excel_source.py -q -k 'schema or range or extra'` | ✅ | ✅ passed |
 | 04-01-02 | 01 | 1 | ING-02 | adversarial/component | `.venv/bin/python -m pytest tests/test_excel_source.py -q` | ✅ | ✅ passed |
-| 04-02-01 | 02 | 1 | EVD-04, EVD-05 | unit/golden | `.venv/bin/python -m pytest tests/test_serialization.py tests/test_randomness.py -q` | ❌ W0 | ⬜ pending |
-| 04-02-02 | 02 | 1 | EVD-02, EVD-03, EVD-05 | contract | `.venv/bin/python -m pytest tests/test_provenance.py -q` | ❌ W0 | ⬜ pending |
+| 04-02-01 | 02 | 1 | EVD-04, EVD-05 | unit/golden | `.venv/bin/python -m pytest tests/test_serialization.py tests/test_randomness.py -q` | ✅ | ✅ passed |
+| 04-02-02 | 02 | 1 | EVD-02, EVD-03, EVD-05 | contract | `.venv/bin/python -m pytest tests/test_provenance.py -q` | ✅ | ✅ passed |
 | 04-03-01 | 03 | 2 | EVD-01, EVD-03, EVD-05 | integration | `.venv/bin/python -m pytest tests/test_bundle.py -q` | ❌ W0 | ⬜ pending |
 | 04-03-02 | 03 | 2 | EVD-06 | fault/security | `.venv/bin/python -m pytest tests/test_artifact_store.py -q` | ❌ W0 | ⬜ pending |
 | 04-04-01 | 04 | 3 | API-01, API-02 | contract/parity | `.venv/bin/python -m pytest tests/test_engine_modes.py tests/test_cli_api_parity.py -q` | ❌ W0 | ⬜ pending |
@@ -44,7 +44,7 @@ created: 2026-07-14
 ## Wave 0 Requirements
 
 - [x] `tests/test_excel_source.py` plus generated workbook fixtures — bounded sheet/range/formula/merge/hidden/limit coverage.
-- [ ] `tests/test_serialization.py`, `tests/test_randomness.py`, and `tests/test_provenance.py` — deterministic byte and traceability contracts.
+- [x] `tests/test_serialization.py`, `tests/test_randomness.py`, and `tests/test_provenance.py` — deterministic byte and traceability contracts.
 - [ ] `tests/test_bundle.py` and `tests/test_artifact_store.py` — exact inventory and publication fault/security fixtures.
 - [ ] `tests/test_engine_modes.py`, `tests/test_cli.py`, and `tests/test_cli_api_parity.py` — no-write, parity, exit-code, entry-point, and complete-run coverage.
 - [x] `.venv/`, pytest, and build tooling — established by Phase 1.

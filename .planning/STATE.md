@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: in_progress
-stopped_at: Completed 04-01-PLAN.md
-last_updated: "2026-07-14T10:43:06.000Z"
+stopped_at: Completed 04-02-PLAN.md
+last_updated: "2026-07-14T10:58:55.000Z"
 last_activity: 2026-07-14
 progress:
   total_phases: 5
   completed_phases: 3
   total_plans: 18
-  completed_plans: 12
-  percent: 67
+  completed_plans: 13
+  percent: 72
 ---
 
 # Project State
@@ -26,19 +26,19 @@ See: .planning/PROJECT.md (updated 2026-07-14)
 ## Current Position
 
 Phase: 04 of 5 (deterministic evidence bundle and user surfaces)
-Plan: 1 of 4 complete
-Status: Plan 04-01 complete — ready to execute 04-02
+Plan: 2 of 4 complete
+Status: Plan 04-02 complete — ready to execute 04-03
 Last activity: 2026-07-14
 
-Progress: [███████░░░] 67%
+Progress: [███████░░░] 72%
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 12
-- Average duration: 11 min
-- Total execution time: 136 min
+- Total plans completed: 13
+- Average duration: 12 min
+- Total execution time: 152 min
 
 **By Phase:**
 
@@ -47,12 +47,12 @@ Progress: [███████░░░] 67%
 | Phase 1 | 4 | 21 min | 5 min |
 | Phase 2 | 4 | 64 min | 16 min |
 | Phase 3 | 3 | 39 min | 13 min |
-| Phase 4 | 1 | 12 min | 12 min |
+| Phase 4 | 2 | 28 min | 14 min |
 
 **Recent Trend:**
 
-- Last 5 plans: 02-04 (14 min), 03-01 (15 min), 03-02 (14 min), 03-03 (10 min), 04-01 (12 min)
-- Trend: Phase 4 started with optional bounded Excel ingestion complete
+- Last 5 plans: 03-01 (15 min), 03-02 (14 min), 03-03 (10 min), 04-01 (12 min), 04-02 (16 min)
+- Trend: Phase 4 now has stable logical bytes, RNG, and trace-complete manifest contracts
 
 *Updated after each plan completion*
 | Phase 02 P04 | 14 min | 2 tasks | 10 files |
@@ -60,6 +60,7 @@ Progress: [███████░░░] 67%
 | Phase 03 P02 | 14 min | 2 tasks | 5 files |
 | Phase 03 P03 | 10 min | 3 tasks | 13 files |
 | Phase 04 P01 | 12 min | 2 tasks | 7 files |
+| Phase 04 P02 | 16 min | 2 tasks | 12 files |
 
 ## Accumulated Context
 
@@ -88,6 +89,9 @@ Recent roadmap decisions affecting current work:
 - [Phase 03]: Render only from named snapshots or exact analysis tables and retain semantic layers separately from bytes. — Scientific equivalence does not depend on cross-platform image identity.
 - [Phase 03]: Route transforms, analyses, and figures through one non-publishing analyze_source path. — Phase 4 can publish without duplicating scientific execution.
 - [Phase 04]: Accept XLSX only through one named sheet and closed A1 range over fingerprinted bytes. — Spreadsheet ambiguity and unbounded reads remain outside the scientific pipeline.
+- [Phase 04]: Validate exact logical structure and masks before reference-oriented numeric tolerances. — Numerical closeness cannot hide schema, unit, identity, or missingness drift.
+- [Phase 04]: Derive each stochastic stream from the run seed, operation category, and stable ID. — Operation ordering and global NumPy state cannot change its random sequence.
+- [Phase 04]: Require every scientific artifact to trace through a named stage and lineage to raw and resolved recipe hashes. — Incomplete evidence cannot enter a complete manifest.
 
 ### Pending Todos
 
@@ -100,6 +104,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-14T10:43:06.000Z
-Stopped at: Completed 04-01-PLAN.md
+Last session: 2026-07-14T10:58:55.000Z
+Stopped at: Completed 04-02-PLAN.md
 Resume file: None

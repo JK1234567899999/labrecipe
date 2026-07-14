@@ -54,10 +54,10 @@
 ### Evidence Bundle and Reproducibility
 
 - [ ] **EVD-01**: 성공한 run은 cleaned/derived CSV, metric CSV/JSON, figures, quality report, submitted/resolved recipes, diagnostics와 `manifest.json`을 하나의 완전한 output directory에 생성한다.
-- [ ] **EVD-02**: manifest는 input/recipe hashes, LabRecipe·Python·핵심 dependency·reader/provider versions, platform, parsing facts, 모든 step의 effective parameters·lineage·warnings와 artifact hashes를 포함한다.
-- [ ] **EVD-03**: 모든 metric, table과 figure는 raw input hash와 resolved recipe에서 자신이 사용한 named stage/columns까지 추적 가능하다.
-- [ ] **EVD-04**: stochastic method는 run seed에서 파생한 operation-specific RNG를 사용하고 algorithm, BitGenerator, seed, resample/batch facts를 기록한다.
-- [ ] **EVD-05**: 시스템은 stable ordering 및 명시적 CSV/JSON serialization 규칙을 사용하고, 구조적 동일성·NaN mask·units는 exact하게, numeric results는 artifact별 tolerance로 검증한다.
+- [x] **EVD-02**: manifest는 input/recipe hashes, LabRecipe·Python·핵심 dependency·reader/provider versions, platform, parsing facts, 모든 step의 effective parameters·lineage·warnings와 artifact hashes를 포함한다.
+- [x] **EVD-03**: 모든 metric, table과 figure는 raw input hash와 resolved recipe에서 자신이 사용한 named stage/columns까지 추적 가능하다.
+- [x] **EVD-04**: stochastic method는 run seed에서 파생한 operation-specific RNG를 사용하고 algorithm, BitGenerator, seed, resample/batch facts를 기록한다.
+- [x] **EVD-05**: 시스템은 stable ordering 및 명시적 CSV/JSON serialization 규칙을 사용하고, 구조적 동일성·NaN mask·units는 exact하게, numeric results는 artifact별 tolerance로 검증한다.
 - [ ] **EVD-06**: 모든 output은 sibling staging directory에서 생성·검증·hash된 뒤 atomic publish되며, 실패한 run은 성공 directory를 남기거나 기존 결과를 덮어쓰지 않는다.
 
 ### Interfaces
@@ -141,10 +141,10 @@ Every v1 requirement is owned by exactly one roadmap phase.
 | VIZ-02 | Phase 3 | Complete |
 | VIZ-03 | Phase 3 | Complete |
 | EVD-01 | Phase 4 | Pending |
-| EVD-02 | Phase 4 | Pending |
-| EVD-03 | Phase 4 | Pending |
-| EVD-04 | Phase 4 | Pending |
-| EVD-05 | Phase 4 | Pending |
+| EVD-02 | Phase 4 | Complete |
+| EVD-03 | Phase 4 | Complete |
+| EVD-04 | Phase 4 | Complete |
+| EVD-05 | Phase 4 | Complete |
 | EVD-06 | Phase 4 | Pending |
 | API-01 | Phase 4 | Pending |
 | API-02 | Phase 4 | Pending |
