@@ -67,7 +67,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. Repeated runs use recorded operation-specific randomness and stable CSV/JSON ordering so structure, NaN masks, and units compare exactly and numerical artifacts compare under declared tolerances.
   4. Outputs become visible only after the complete staged inventory and hashes validate; a failed run leaves no successful directory and never overwrites an existing result.
   5. Python and CLI both provide `inspect`, `validate`, `plan`/`explain`, and `run`; dry-run actions write no scientific artifacts, while typed exceptions, structured diagnostics, and documented CLI exit statuses distinguish failure classes.
-**Plans**: TBD
+**Plans**: 4 plans (1 complete)
 
 ### Phase 5: Real-Data Validation and Release Hardening
 **Goal**: Validate the complete workflow on representative clean and dirty datasets and ship an installable, documented, responsibly maintained v1 release.
@@ -91,5 +91,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 1. Package, Recipe, and Input Contract | 4/4 | Complete    | 2026-07-14 |
 | 2. Scientific Transform Engine and Lineage | 4/4 | Complete    | 2026-07-14 |
 | 3. Analysis and Evidence-Bearing Visualization | 3/3 | Complete    | 2026-07-14 |
-| 4. Deterministic Evidence Bundle and User Surfaces | 0/4 | Planned | - |
+| 4. Deterministic Evidence Bundle and User Surfaces | 1/4 | In Progress | - |
 | 5. Real-Data Validation and Release Hardening | 0/3 | Planned | - |

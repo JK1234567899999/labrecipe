@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: completed
-stopped_at: Completed 03-03-PLAN.md
-last_updated: "2026-07-14T10:31:16.174Z"
+status: in_progress
+stopped_at: Completed 04-01-PLAN.md
+last_updated: "2026-07-14T10:43:06.000Z"
 last_activity: 2026-07-14
 progress:
   total_phases: 5
   completed_phases: 3
   total_plans: 18
-  completed_plans: 11
-  percent: 61
+  completed_plans: 12
+  percent: 67
 ---
 
 # Project State
@@ -26,19 +26,19 @@ See: .planning/PROJECT.md (updated 2026-07-14)
 ## Current Position
 
 Phase: 04 of 5 (deterministic evidence bundle and user surfaces)
-Plan: Not started
-Status: Phase 3 complete — ready to execute 04-01
+Plan: 1 of 4 complete
+Status: Plan 04-01 complete — ready to execute 04-02
 Last activity: 2026-07-14
 
-Progress: [██████░░░░] 61%
+Progress: [███████░░░] 67%
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 11
+- Total plans completed: 12
 - Average duration: 11 min
-- Total execution time: 124 min
+- Total execution time: 136 min
 
 **By Phase:**
 
@@ -47,17 +47,19 @@ Progress: [██████░░░░] 61%
 | Phase 1 | 4 | 21 min | 5 min |
 | Phase 2 | 4 | 64 min | 16 min |
 | Phase 3 | 3 | 39 min | 13 min |
+| Phase 4 | 1 | 12 min | 12 min |
 
 **Recent Trend:**
 
-- Last 5 plans: 02-03 (26 min), 02-04 (14 min), 03-01 (15 min), 03-02 (14 min), 03-03 (10 min)
-- Trend: Phase 3 is complete with the full in-memory scientific vertical slice
+- Last 5 plans: 02-04 (14 min), 03-01 (15 min), 03-02 (14 min), 03-03 (10 min), 04-01 (12 min)
+- Trend: Phase 4 started with optional bounded Excel ingestion complete
 
 *Updated after each plan completion*
 | Phase 02 P04 | 14 min | 2 tasks | 10 files |
 | Phase 03 P01 | 15 min | 2 tasks | 10 files |
 | Phase 03 P02 | 14 min | 2 tasks | 5 files |
 | Phase 03 P03 | 10 min | 3 tasks | 13 files |
+| Phase 04 P01 | 12 min | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -85,6 +87,7 @@ Recent roadmap decisions affecting current work:
 - [Phase 03]: Segment change-candidate scores at excluded rows and label every score candidate_not_conclusion. — Exploratory evidence remains auditable without overclaim.
 - [Phase 03]: Render only from named snapshots or exact analysis tables and retain semantic layers separately from bytes. — Scientific equivalence does not depend on cross-platform image identity.
 - [Phase 03]: Route transforms, analyses, and figures through one non-publishing analyze_source path. — Phase 4 can publish without duplicating scientific execution.
+- [Phase 04]: Accept XLSX only through one named sheet and closed A1 range over fingerprinted bytes. — Spreadsheet ambiguity and unbounded reads remain outside the scientific pipeline.
 
 ### Pending Todos
 
@@ -97,6 +100,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-14T10:25:52.000Z
-Stopped at: Completed 03-03-PLAN.md
+Last session: 2026-07-14T10:43:06.000Z
+Stopped at: Completed 04-01-PLAN.md
 Resume file: None

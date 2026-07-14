@@ -8,7 +8,7 @@
 ### Ingestion
 
 - [x] **ING-01**: 사용자는 구분자, 인코딩, header, decimal/thousands, NA token과 날짜 형식을 명시하여 로컬 CSV 또는 TSV 파일 하나를 불러올 수 있다.
-- [ ] **ING-02**: 사용자는 `excel` extra를 설치한 뒤 sheet와 범위를 명시하여 `.xlsx` 파일 하나를 불러올 수 있으며, formula·merged cell·숨은 sheet 등 지원상 주의사항을 진단받는다.
+- [x] **ING-02**: 사용자는 `excel` extra를 설치한 뒤 sheet와 범위를 명시하여 `.xlsx` 파일 하나를 불러올 수 있으며, formula·merged cell·숨은 sheet 등 지원상 주의사항을 진단받는다.
 - [x] **ING-03**: 시스템은 파싱 전에 입력 파일 bytes의 SHA-256과 크기를 기록하고 원자료를 수정하거나 덮어쓰지 않는다.
 - [x] **ING-04**: 시스템은 실제 적용된 parser 또는 workbook engine, sheet, 범위와 해석 옵션을 resolved recipe 및 manifest에 기록한다.
 
@@ -113,7 +113,7 @@ Every v1 requirement is owned by exactly one roadmap phase.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | ING-01 | Phase 1 | Complete |
-| ING-02 | Phase 4 | Pending |
+| ING-02 | Phase 4 | Complete |
 | ING-03 | Phase 1 | Complete |
 | ING-04 | Phase 1 | Complete |
 | REC-01 | Phase 1 | Complete |
