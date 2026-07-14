@@ -1,0 +1,40 @@
+schema_version: 1
+source:
+  path: clean.csv
+  format: csv
+  parser:
+    encoding: utf-8
+    delimiter: ","
+    header: 0
+    decimal: "."
+    thousands: null
+    na_values: []
+    keep_default_na: false
+    quoting: 0
+    date_policy: none
+    date_columns: []
+    engine: python
+    dtypes:
+      sample: string
+columns:
+  - name: time
+    role: axis
+    unit: s
+  - name: current
+    role: signal
+    unit: A
+  - name: sample
+    role: metadata
+    unitless: true
+validation:
+  promote_warnings: []
+  minimum_observations: 2
+  gap_factor: 5.0
+transforms: []
+analyses: []
+figures: []
+outputs:
+  directory: labrecipe-output
+  data_formats: [csv]
+  figure_formats: [png]
+random_seed: 42

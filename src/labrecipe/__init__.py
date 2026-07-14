@@ -1,5 +1,6 @@
 """Public package interface for LabRecipe."""
 
+from .api import InspectionResult, inspect_source, load_recipe, plan_recipe, validate_recipe
 from .diagnostics import Diagnostic, DiagnosticSeverity, promote_warnings, render_diagnostics
 from .errors import (
     DataValidationError,
@@ -11,14 +12,12 @@ from .errors import (
     UnknownOperationError,
 )
 from .hashing import canonical_json, hash_bytes, hash_canonical_json, hash_file
-from .plan import ExecutionPlan, PlannedOperation, plan_recipe
+from .plan import ExecutionPlan, PlannedOperation
 from .recipe import (
     Recipe,
     RecipeDocument,
-    load_recipe,
     load_recipe_bytes,
     recipe_json_schema,
-    validate_recipe,
 )
 from .registry import (
     OperationCategory,
@@ -32,6 +31,7 @@ __all__ = [
     "Diagnostic",
     "DiagnosticSeverity",
     "ExecutionPlan",
+    "InspectionResult",
     "LabRecipeError",
     "OperationCategory",
     "OperationRegistry",
@@ -49,6 +49,7 @@ __all__ = [
     "hash_bytes",
     "hash_canonical_json",
     "hash_file",
+    "inspect_source",
     "load_recipe",
     "load_recipe_bytes",
     "plan_recipe",

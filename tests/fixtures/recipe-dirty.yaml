@@ -1,0 +1,39 @@
+schema_version: 1
+source:
+  path: dirty.csv
+  format: csv
+  parser:
+    encoding: utf-8
+    delimiter: ","
+    header: 0
+    decimal: "."
+    thousands: null
+    na_values: [""]
+    keep_default_na: false
+    quoting: 0
+    date_policy: none
+    date_columns: []
+    engine: python
+    dtypes: {}
+columns:
+  - name: time
+    role: axis
+    unit: s
+  - name: signal
+    role: signal
+    unit: V
+  - name: group
+    role: group
+    unitless: true
+validation:
+  promote_warnings: [AXIS_DUPLICATE]
+  minimum_observations: 2
+  gap_factor: 5.0
+transforms: []
+analyses: []
+figures: []
+outputs:
+  directory: labrecipe-output
+  data_formats: [csv]
+  figure_formats: [png]
+random_seed: null
