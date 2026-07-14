@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: in_progress
-stopped_at: Completed 05-02-PLAN.md
-last_updated: "2026-07-14T12:00:57.000Z"
+stopped_at: Completed 05-03-PLAN.md
+last_updated: "2026-07-14T12:24:01.319Z"
 last_activity: 2026-07-14
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 18
-  completed_plans: 17
-  percent: 94
+  completed_plans: 18
+  percent: 100
 ---
 
 # Project State
@@ -21,24 +21,24 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-14)
 
 **Core value:** 같은 원자료와 분석 레시피를 사용하면 누구나 동일한 전처리, 수치 결과, 그림과 provenance를 재생성할 수 있어야 한다.
-**Current focus:** Phase 5 — Real-Data Validation and Release Hardening
+**Current focus:** Phase 5 plan execution complete — ready for phase verification
 
 ## Current Position
 
 Phase: 05 of 5 (real data validation and release hardening)
-Plan: 2 of 3 complete
-Status: Plan 05-02 complete — ready to execute 05-03
+Plan: 3 of 3 complete
+Status: Plan 05-03 complete — ready for phase verification
 Last activity: 2026-07-14
 
-Progress: [█████████░] 94%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 17
+- Total plans completed: 18
 - Average duration: 12 min
-- Total execution time: 201 min
+- Total execution time: 221 min
 
 **By Phase:**
 
@@ -48,12 +48,12 @@ Progress: [█████████░] 94%
 | Phase 2 | 4 | 64 min | 16 min |
 | Phase 3 | 3 | 39 min | 13 min |
 | Phase 4 | 4 | 53 min | 13 min |
-| Phase 5 | 2 | 24 min | 12 min |
+| Phase 5 | 3 | 44 min | 15 min |
 
 **Recent Trend:**
 
-- Last 5 plans: 04-02 (16 min), 04-03 (12 min), 04-04 (13 min), 05-01 (15 min), 05-02 (9 min)
-- Trend: Phase 5 now has executable scientific examples plus validated user/community documentation
+- Last 5 plans: 04-03 (12 min), 04-04 (13 min), 05-01 (15 min), 05-02 (9 min), 05-03 (20 min)
+- Trend: All v1 plans are complete with exact-wheel compatibility and trusted-release evidence
 
 *Updated after each plan completion*
 | Phase 02 P04 | 14 min | 2 tasks | 10 files |
@@ -66,6 +66,7 @@ Progress: [█████████░] 94%
 | Phase 04 P04 | 13 min | 2 tasks | 19 files |
 | Phase 05 P01 | 15 min | 2 tasks | 22 files |
 | Phase 05 P02 | 9 min | 2 tasks | 23 files |
+| Phase 05 P03 | 20 min | 2 tasks | 57 files |
 
 ## Accumulated Context
 
@@ -106,6 +107,9 @@ Recent roadmap decisions affecting current work:
 - [Phase 05]: Assign repeated grouped analysis tables stable result ordinals only when collision would occur. — Group-local tables remain complete without changing legacy unique paths.
 - [Phase 05]: Generate committed recipe schema bytes only from the frozen Recipe model. — Authoring documentation and validation cannot drift into a second schema implementation.
 - [Phase 05]: Validate archive inventories and community metadata as executable contracts. — Release claims are proven from built wheel/sdist contents rather than repository appearance.
+- [Phase 05]: Prove every supported Python, OS, and optional-extra combination from the exact built wheel with no matrix exclusions. — Source-tree success cannot substitute for installable distribution behavior.
+- [Phase 05]: Publish only downloaded, hash-verified build artifacts through the protected PyPI OIDC environment. — The tested bytes are the published bytes and no reusable credential is required.
+- [Phase 05]: Enforce strict typing first at public API, hashing, and randomness boundaries. — Release CI gains a meaningful baseline without globally suppressing the historical annotation backlog.
 
 ### Pending Todos
 
@@ -113,11 +117,11 @@ None yet.
 
 ### Blockers/Concerns
 
-- Representative instrument exports are needed to calibrate parser policies, quality severities, sampling limits, baseline choices, and numeric tolerances during phase planning.
-- Resource ceilings and cross-platform rendering tolerances require measured validation before release.
+- No local plan blocker remains. The committed 18-way GitHub matrix and first protected PyPI
+  publication still require repository-owner infrastructure and the `RELEASING.md` checklist.
 
 ## Session Continuity
 
-Last session: 2026-07-14T12:00:57.000Z
-Stopped at: Completed 05-02-PLAN.md
+Last session: 2026-07-14T12:24:01.317Z
+Stopped at: Completed 05-03-PLAN.md
 Resume file: None
