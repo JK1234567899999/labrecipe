@@ -195,6 +195,8 @@ class OperationRegistry:
 
 
 def default_registry() -> OperationRegistry:
-    """Return the explicit core registry; Phase 1 has no executable scientific operations."""
+    """Return a fresh registry containing the curated built-in transform protocol."""
 
-    return OperationRegistry()
+    from .transforms.builtins import register_builtin_transforms
+
+    return register_builtin_transforms(OperationRegistry())

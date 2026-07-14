@@ -1,4 +1,4 @@
-"""Stable Phase 1 Python facade for recipe planning and source inspection."""
+"""Stable Python facade for recipe planning, inspection, and in-memory transforms."""
 
 from __future__ import annotations
 
@@ -22,6 +22,8 @@ from .recipe.loader import (
     load_recipe_bytes,
 )
 from .registry import OperationRegistry, default_registry
+from .transforms.models import TransformRunResult
+from .transforms.runner import run_transforms
 
 type RecipeInput = RecipeDocument | bytes | str | Path
 
@@ -118,4 +120,23 @@ def inspect_source(
         inspection=inspection,
         diagnostics=inspection.diagnostics,
         _dataset=validated,
+    )
+
+
+def transform_source(
+    recipe_or_loaded: RecipeInput,
+    *,
+    recipe_directory: str | Path = ".",
+    registry: OperationRegistry | None = None,
+) -> TransformRunResult:
+    """Inspect one immutable source, then execute its ordered transforms in memory."""
+
+    document = load_recipe(recipe_or_loaded, recipe_directory=recipe_directory)
+    selected_registry = registry if registry is not None else default_registry()
+    inspected = inspect_source(document, registry=selected_registry)
+    return run_transforms(
+        inspected._dataset,
+        document,
+        inspected.plan,
+        selected_registry,
     )

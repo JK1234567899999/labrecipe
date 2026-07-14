@@ -1,6 +1,13 @@
 """Public package interface for LabRecipe."""
 
-from .api import InspectionResult, inspect_source, load_recipe, plan_recipe, validate_recipe
+from .api import (
+    InspectionResult,
+    inspect_source,
+    load_recipe,
+    plan_recipe,
+    transform_source,
+    validate_recipe,
+)
 from .diagnostics import Diagnostic, DiagnosticSeverity, promote_warnings, render_diagnostics
 from .errors import (
     DataValidationError,
@@ -9,6 +16,7 @@ from .errors import (
     RecipeValidationError,
     SourceFormatError,
     SourceNotFoundError,
+    TransformError,
     UnknownOperationError,
 )
 from .hashing import canonical_json, hash_bytes, hash_canonical_json, hash_file
@@ -25,17 +33,28 @@ from .registry import (
     RegistryEntry,
     default_registry,
 )
+from .transforms.models import (
+    FrameSnapshot,
+    MethodEvidence,
+    PointMask,
+    StageStore,
+    TransformRecord,
+    TransformRunResult,
+)
 
 __all__ = [
     "DataValidationError",
     "Diagnostic",
     "DiagnosticSeverity",
     "ExecutionPlan",
+    "FrameSnapshot",
     "InspectionResult",
     "LabRecipeError",
+    "MethodEvidence",
     "OperationCategory",
     "OperationRegistry",
     "PlannedOperation",
+    "PointMask",
     "Recipe",
     "RecipeDocument",
     "RecipeSyntaxError",
@@ -43,6 +62,10 @@ __all__ = [
     "RegistryEntry",
     "SourceFormatError",
     "SourceNotFoundError",
+    "StageStore",
+    "TransformError",
+    "TransformRecord",
+    "TransformRunResult",
     "UnknownOperationError",
     "canonical_json",
     "default_registry",
@@ -56,6 +79,7 @@ __all__ = [
     "promote_warnings",
     "recipe_json_schema",
     "render_diagnostics",
+    "transform_source",
     "validate_recipe",
 ]
 

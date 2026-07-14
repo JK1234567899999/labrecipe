@@ -1,0 +1,108 @@
+schema_version: 1
+source:
+  path: grouped-transform.csv
+  format: csv
+  parser:
+    na_values: [""]
+    keep_default_na: false
+    dtypes:
+      group: string
+      replicate: string
+      time: float
+      current_mA: float
+columns:
+  - name: group
+    role: group
+    unitless: true
+  - name: replicate
+    role: replicate
+    unitless: true
+  - name: time
+    role: axis
+    unit: s
+  - name: current_mA
+    role: signal
+    unit: mA
+validation:
+  minimum_observations: 5
+  gap_factor: 5.0
+transforms:
+  - id: fill_gap
+    operation: missing.handle
+    input_stage: raw
+    output_stage: interpolated
+    parameters:
+      columns: [current_mA]
+      policy: interpolate
+      include_infinite: true
+      axis: time
+      method: linear
+      max_gap_samples: 1
+      max_gap_axis: 2.0
+      limit_area: inside
+  - id: convert_current
+    operation: unit.convert
+    input_stage: interpolated
+    output_stage: converted
+    parameters:
+      input_column: current_mA
+      output_column: current_A
+      source_unit: mA
+      target_unit: A
+      overwrite: false
+  - id: smooth_current
+    operation: smooth.rolling
+    input_stage: converted
+    output_stage: smoothed
+    parameters:
+      input_column: current_A
+      output_column: current_smooth_A
+      method: mean
+      window_samples: 3
+      center: true
+      min_periods: 1
+      edge_policy: partial
+      nan_policy: error
+  - id: filter_current
+    operation: filter.butterworth
+    input_stage: smoothed
+    output_stage: filtered
+    parameters:
+      input_column: current_smooth_A
+      output_column: current_filtered_A
+      axis_column: time
+      kind: lowpass
+      order: 2
+      cutoff:
+        magnitude: 0.2
+        unit: Hz
+      sampling_frequency:
+        magnitude: 1.0
+        unit: Hz
+      sampling_rtol: 1.0e-12
+      phase: causal
+      padding: none
+      pad_length: null
+      nan_policy: error
+  - id: normalize_current
+    operation: normalize.range
+    input_stage: filtered
+    output_stage: normalized
+    parameters:
+      input_column: current_filtered_A
+      output_column: current_normalized
+      output_min: 0.0
+      output_max: 1.0
+      nan_policy: error
+  - id: subtract_baseline
+    operation: baseline.polynomial
+    input_stage: normalized
+    output_stage: baselined
+    parameters:
+      axis_column: time
+      signal_column: current_normalized
+      baseline_column: estimated_baseline
+      corrected_column: current_corrected
+      degree: 1
+      fit_ranges: null
+      nan_policy: error
