@@ -77,6 +77,7 @@ class ParserConfig(FrozenModel):
     keep_default_na: StrictBool = False
     quoting: Literal[0, 1, 2, 3] = 0
     date_policy: Literal["none", "iso8601"] = "none"
+    date_columns: tuple[str, ...] = ()
     engine: Literal["python", "c"] = "python"
     dtypes: Mapping[str, Literal["string", "float", "int", "boolean"]] = Field(
         default_factory=dict
