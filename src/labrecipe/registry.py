@@ -53,12 +53,11 @@ class ColumnSchema:
     unitless: bool
 
 
-SchemaResolver = Callable[
-    [tuple[ColumnSchema, ...], BaseModel], tuple[ColumnSchema, ...]
-]
+SchemaResolver = Callable[[tuple[ColumnSchema, ...], BaseModel], tuple[ColumnSchema, ...]]
 TransformCallable = Callable[[Any, Any, BaseModel, tuple[Any, ...]], Any]
 AnalysisCallable = Callable[[Any, Any, BaseModel], Any]
 AnalysisColumnResolver = Callable[[BaseModel], tuple[str, ...]]
+FigureCallable = Callable[[Any, Any, Any, BaseModel], Any]
 RowSemantics = Literal["preserve", "filter", "reorder"]
 RowSemanticsResolver = Callable[[BaseModel], RowSemantics]
 
@@ -156,9 +155,7 @@ class TransformDescriptor:
 
     def resolve_row_semantics(self, parameters: BaseModel) -> RowSemantics:
         return (
-            self.row_semantics(parameters)
-            if callable(self.row_semantics)
-            else self.row_semantics
+            self.row_semantics(parameters) if callable(self.row_semantics) else self.row_semantics
         )
 
 
@@ -198,7 +195,40 @@ class AnalysisDescriptor:
         return tuple(self.column_resolver(parameters))
 
 
-type OperationEntry = RegistryEntry | TransformDescriptor | AnalysisDescriptor
+@dataclass(frozen=True, slots=True)
+class FigureDescriptor:
+    """Executable typed in-memory figure registration."""
+
+    name: str
+    parameter_model: type[BaseModel]
+    callable: FigureCallable
+    required_analysis_operation: str | None = None
+    required_table: str | None = None
+    table_columns: tuple[str, ...] = ()
+    provider: str = "matplotlib"
+    version: str = "0.1.0"
+    api_version: str = "1"
+    required_extra: str | None = None
+    provider_import: str | None = "matplotlib"
+    category: OperationCategory = OperationCategory.FIGURE
+
+    def __post_init__(self) -> None:
+        if self.category is not OperationCategory.FIGURE:
+            raise ValueError("FigureDescriptor category must be figure")
+        if not issubclass(self.parameter_model, BaseModel):
+            raise TypeError("figure parameter_model must be a Pydantic model")
+
+    def is_available(self) -> bool:
+        return (
+            self.provider_import is None
+            or importlib.util.find_spec(self.provider_import) is not None
+        )
+
+    def validate_parameters(self, values: Mapping[str, Any]) -> BaseModel:
+        return self.parameter_model.model_validate_json(canonical_json(values))
+
+
+type OperationEntry = RegistryEntry | TransformDescriptor | AnalysisDescriptor | FigureDescriptor
 
 
 class OperationRegistry:
@@ -237,6 +267,8 @@ def default_registry() -> OperationRegistry:
 
     from .analyses.builtins import register_builtin_analyses
     from .transforms.builtins import register_builtin_transforms
+    from .visualization.builtins import register_builtin_figures
 
     registry = register_builtin_transforms(OperationRegistry())
-    return register_builtin_analyses(registry)
+    registry = register_builtin_analyses(registry)
+    return register_builtin_figures(registry)

@@ -1,0 +1,11 @@
+axes.grid: True
+axes.axisbelow: True
+axes.spines.top: False
+axes.spines.right: False
+grid.alpha: 0.25
+figure.facecolor: white
+axes.facecolor: white
+font.size: 10
+lines.linewidth: 1.5
+savefig.bbox: tight
+savefig.facecolor: white

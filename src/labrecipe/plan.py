@@ -17,6 +17,7 @@ from .recipe.models import JsonValue, Recipe
 from .registry import (
     AnalysisDescriptor,
     ColumnSchema,
+    FigureDescriptor,
     OperationCategory,
     OperationEntry,
     OperationRegistry,
@@ -215,7 +216,7 @@ def _parameter_column_values(value: Any, *, mapping_side: str) -> tuple[str, ...
 
 
 def _descriptor_parameters(
-    entry: TransformDescriptor | AnalysisDescriptor,
+    entry: TransformDescriptor | AnalysisDescriptor | FigureDescriptor,
     parameters: Mapping[str, JsonValue],
     *,
     location: str,
@@ -227,7 +228,10 @@ def _descriptor_parameters(
             code="OPERATION_PARAMETERS_INVALID",
             message=f"Parameters for {entry.category.value} {entry.name!r} are invalid: {exc}.",
             location=location,
-            details={"operation": entry.name, "errors": exc.errors(include_url=False)},
+            details={
+                "operation": entry.name,
+                "errors": exc.errors(include_url=False, include_context=False),
+            },
             hint=f"Use only the typed parameters declared by this {entry.category.value}.",
         )
         raise RecipeValidationError(diagnostics=[diagnostic]) from exc
@@ -352,6 +356,7 @@ def plan_recipe(
         stage_schemas[transform.output_stage] = output_schema
 
     analysis_ids: set[str] = set()
+    analyses_by_id = {analysis.id: analysis for analysis in recipe.analyses}
     for index, analysis in enumerate(recipe.analyses):
         base = f"analyses.{index}"
         _require_stage(
@@ -422,6 +427,109 @@ def plan_recipe(
             operation_id=figure.id,
             location=f"{base}.operation",
         )
+        if isinstance(entry, FigureDescriptor):
+            from .visualization.models import FigureParameters, resolve_figure_spec
+
+            typed_parameters, _ = _descriptor_parameters(
+                entry, figure.parameters, location=f"{base}.parameters"
+            )
+            assert isinstance(typed_parameters, FigureParameters)
+            resolved_figure = resolve_figure_spec(figure.id, entry.name, typed_parameters)
+            for stage_index, stage in enumerate(resolved_figure.source_stages):
+                _require_stage(
+                    stage,
+                    stages,
+                    location=f"{base}.parameters.source_stages.{stage_index}",
+                    operation_id=figure.id,
+                )
+                stage_columns = (
+                    (
+                        resolved_figure.x_column,
+                        resolved_figure.y_columns[stage_index],
+                    )
+                    if resolved_figure.kind == "trace_overlay"
+                    else ()
+                ) + (
+                    *resolved_figure.group_columns,
+                    *resolved_figure.replicate_columns,
+                )
+                _require_columns(
+                    stage_schemas[stage],
+                    stage_columns,
+                    location=f"{base}.parameters",
+                    operation_id=figure.id,
+                )
+            if entry.required_analysis_operation is not None:
+                assert resolved_figure.analysis_id is not None
+                analysis = analyses_by_id.get(resolved_figure.analysis_id)
+                if analysis is None:
+                    diagnostic = _diagnostic(
+                        code="FIGURE_ANALYSIS_UNKNOWN",
+                        message=(
+                            f"Figure {figure.id!r} references unknown analysis "
+                            f"{resolved_figure.analysis_id!r}."
+                        ),
+                        location=f"{base}.parameters.analysis_id",
+                        details={"analysis_id": resolved_figure.analysis_id},
+                        hint="Reference an explicitly declared compatible analysis.",
+                    )
+                    raise RecipeValidationError(diagnostics=[diagnostic])
+                if analysis.operation != entry.required_analysis_operation:
+                    diagnostic = _diagnostic(
+                        code="FIGURE_ANALYSIS_KIND_MISMATCH",
+                        message="Figure analysis kind does not match the selected renderer.",
+                        location=f"{base}.parameters.analysis_id",
+                        details={
+                            "analysis_id": analysis.id,
+                            "actual": analysis.operation,
+                            "required": entry.required_analysis_operation,
+                        },
+                        hint="Use a matching distribution or scatter analysis.",
+                    )
+                    raise RecipeValidationError(diagnostics=[diagnostic])
+                if resolved_figure.table_id != entry.required_table:
+                    diagnostic = _diagnostic(
+                        code="FIGURE_TABLE_KIND_MISMATCH",
+                        message="Figure table does not match the selected renderer.",
+                        location=f"{base}.parameters.table_id",
+                        details={
+                            "table_id": resolved_figure.table_id,
+                            "required": entry.required_table,
+                        },
+                        hint="Reference the analysis table required by the figure kind.",
+                    )
+                    raise RecipeValidationError(diagnostics=[diagnostic])
+                table_columns = set(entry.table_columns)
+                selected = {resolved_figure.x_column, *resolved_figure.y_columns}
+                if not selected <= table_columns:
+                    diagnostic = _diagnostic(
+                        code="FIGURE_TABLE_COLUMN_UNKNOWN",
+                        message="Figure selects columns absent from the analysis table.",
+                        location=f"{base}.parameters",
+                        details={
+                            "missing": sorted(selected - table_columns),
+                            "available": sorted(table_columns),
+                        },
+                        hint="Select columns exposed by the exact named analysis table.",
+                    )
+                    raise RecipeValidationError(diagnostics=[diagnostic])
+                if analysis.stage != resolved_figure.source_stages[0]:
+                    diagnostic = _diagnostic(
+                        code="FIGURE_ANALYSIS_STAGE_MISMATCH",
+                        message="Figure source stage does not match its analysis source stage.",
+                        location=f"{base}.parameters.source_stages",
+                        details={
+                            "figure_stage": resolved_figure.source_stages[0],
+                            "analysis_stage": analysis.stage,
+                        },
+                        hint="Use the same named stage as the referenced analysis.",
+                    )
+                    raise RecipeValidationError(diagnostics=[diagnostic])
+            effective_parameters = MappingProxyType(
+                resolved_figure.model_dump(mode="json", exclude={"id", "kind"})
+            )
+        else:
+            effective_parameters = figure.parameters
         planned.append(
             _planned(
                 operation_id=figure.id,
@@ -430,7 +538,7 @@ def plan_recipe(
                 entry=entry,
                 source_stage=figure.stage,
                 output_stage=None,
-                parameters=figure.parameters,
+                parameters=effective_parameters,
             )
         )
 
