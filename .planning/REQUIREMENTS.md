@@ -35,7 +35,7 @@
 - [x] **TRN-04**: 사용자는 물리적으로 호환되는 column에 한해 source unit과 target unit이 기록되는 명시적 unit conversion을 실행할 수 있다.
 - [x] **TRN-05**: 사용자는 rolling 및 Savitzky–Golay smoothing을 명시적 window, polynomial, sampling과 edge policy로 실행하고 raw/processed 및 edge 영향 정보를 확인할 수 있다.
 - [x] **TRN-06**: 사용자는 detrend와 제한된 SciPy filter를 명시적 sampling frequency, order, cutoff, phase/padding 및 NaN policy로 실행하며 method precondition 위반 시 진단받는다.
-- [ ] **TRN-07**: 사용자는 reference/range normalization과 소수의 투명한 baseline 방법을 실행하고 denominator, estimated baseline 또는 residual 및 convergence 정보를 산출물로 받을 수 있다.
+- [x] **TRN-07**: 사용자는 reference/range normalization과 소수의 투명한 baseline 방법을 실행하고 denominator, estimated baseline 또는 residual 및 convergence 정보를 산출물로 받을 수 있다.
 - [x] **TRN-08**: 모든 transform은 group/replicate 경계를 보존하고 method/provider version, effective parameters, input/output columns, row count delta, diagnostics와 lineage identifier를 기록한다.
 
 ### Scientific Analysis
@@ -131,7 +131,7 @@ Every v1 requirement is owned by exactly one roadmap phase.
 | TRN-04 | Phase 2 | Complete |
 | TRN-05 | Phase 2 | Complete |
 | TRN-06 | Phase 2 | Complete |
-| TRN-07 | Phase 2 | Pending |
+| TRN-07 | Phase 2 | Complete |
 | TRN-08 | Phase 2 | Complete |
 | ANL-01 | Phase 3 | Pending |
 | ANL-02 | Phase 3 | Pending |
