@@ -1,98 +1,92 @@
 ---
 phase: 01-package-recipe-and-input-contract
-verified: 2026-07-14T08:41:28Z
-status: gaps_found
-score: 2/4 must-haves verified
+verified: 2026-07-14T08:55:44Z
+status: passed
+score: 4/4 must-haves verified
 ---
 
 # Phase 1: Package, Recipe, and Input Contract Verification Report
 
-**Phase Goal:** Make one local CSV/TSV source and its analysis recipe safe, explicit, inspectable, and stable enough to support all downstream scientific work.
-**Verified:** 2026-07-14T08:41:28Z
-**Status:** gaps_found
+**Phase Goal:** Make one local CSV/TSV source and its analysis recipe safe, explicit, inspectable, and stable enough to support all downstream scientific work.  
+**Verified:** 2026-07-14T08:55:44Z  
+**Status:** passed
 
 ## Goal Achievement
 
-| # | Observable truth | Status | Evidence |
+| # | Observable truth | Status | Independent evidence |
 |---|---|---|---|
-| 1 | A versioned recipe exposes an immutable fully resolved form including effective defaults, parameters, and providers. | ✗ FAILED | Recipe models are frozen and canonical, but `resolve_recipe()` hashes the recipe before planning; provider/version facts live only in `ExecutionPlan`, and a default CSV delimiter remains `null` rather than the applied `","`. |
-| 2 | Explicit CSV/TSV loading preserves raw bytes and reports the parser facts actually used. | ✓ VERIFIED | Same immutable bytes are read once, hashed, and passed through `BytesIO`; source hash/size/mtime tests and CSV/TSV/parser option tests pass. |
-| 3 | Unsafe/ambiguous recipes and incompatible units fail before execution with structured location and hint evidence. | ✓ VERIFIED | Duplicate/unsafe/multiple/recursive YAML, strict schema, unknown operation/provider, stage/column references, and Pint incompatibility tests pass. |
-| 4 | Whole/per-group quality evidence is scientifically interpretable, non-mutating, location-accurate, and warning-promotable. | ✗ FAILED | Non-mutation, group isolation, codes, and promotion pass, but physical source rows become incorrect when blank or multiline records occur, and datetime sampling intervals are emitted as unitless integer microseconds. |
+| 1 | A versioned recipe exposes an immutable fully resolved form including effective defaults, parameters, and providers. | ✓ VERIFIED | `SourceConfig` resolves the format delimiter before canonicalization; `ResolvedEvidence` combines the frozen recipe with ordered provider facts; changing provider version changed the complete resolved hash in an independent probe. |
+| 2 | Explicit CSV/TSV loading preserves raw bytes and reports the parser facts actually used. | ✓ VERIFIED | The loader reads bytes once, hashes those bytes before parsing, parses from the same in-memory value, returns complete `ParserFacts`, and the byte/mtime/raw-stage invariants pass. |
+| 3 | Unsafe or ambiguous recipes and incompatible units fail before execution with structured locations and actionable hints. | ✓ VERIFIED | Safe bounded YAML, duplicate/unknown/type checks, operation/stage/column/figure reference checks, optional-provider checks, and Pint incompatibility tests all pass warning-free. |
+| 4 | Whole/per-group quality evidence is non-mutating, dimensionally meaningful, location-accurate, and warning-promotable. | ✓ VERIFIED | Group-local inspection, defensive copies, stable diagnostics, promotion, exact blank/multiline record ranges, second-based datetime intervals, declared numeric interval units, and located duplicate/reset/irregular/gap findings are proven. |
 
-**Score:** 2/4 observable truths verified
+**Score:** 4/4 observable truths verified
 
 ## Automated Evidence
 
 | Check | Result |
 |---|---|
-| `.venv/bin/python -m pytest -q -W error` | ✓ 57 passed |
-| `.venv/bin/python -m ruff check .` | ✓ passed |
+| `.venv/bin/python -m pytest -q -W error` | ✓ 67 passed in 0.97 s |
+| `.venv/bin/python -m ruff check .` | ✓ all checks passed |
 | `.venv/bin/python -m build --no-isolation` | ✓ sdist and wheel built |
-| Plan-before-I/O, optional-provider, raw-byte, defensive-copy, group-local and warning-promotion tests | ✓ passed in the full suite |
-| Blank-line source-row probe | ✗ second data row is physical line 4 but recorded as line 3 |
-| Datetime-axis sampling probe | ✗ one-second interval is reported as `1000000.0` with no unit |
-| Resolved-facts probe | ✗ canonical recipe records delimiter `null` while applied `ParserFacts` records `","`; canonical recipe has no provider/version facts |
+| `git diff --check` | ✓ passed |
+| Built-wheel install/public API smoke | ✓ exercised by the warning-free full suite |
+| Independent gap probes | ✓ all four former failures now pass |
+
+## Prior Gap Closure
+
+| Former gap | Status | Code and independent probe evidence |
+|---|---|---|
+| Effective parser defaults were outside resolved identity. | ✓ CLOSED | `src/labrecipe/recipe/models.py:108` resolves CSV/TSV delimiters before canonicalization. The probe observed both effective recipe delimiter and applied parser delimiter as `","`. Omitted and explicitly equivalent settings canonicalize identically. |
+| Provider/version facts were outside resolved identity. | ✓ CLOSED | `src/labrecipe/recipe/canonical.py:37-65` defines complete resolved evidence and `src/labrecipe/plan.py:281-297` supplies ordered provider facts. The probe found version `1.0` in canonical evidence and a different hash for version `1.1`. |
+| Source rows were synthesized and inaccurate after blank/multiline records. | ✓ CLOSED | `src/labrecipe/data/sources.py:43-85` scans the same decoded bytes with CSV semantics and records logical plus physical start/end lines; row-count disagreement fails with `SOURCE_LOCATION_MISMATCH`. The probe returned blank-record lines `2,4` and multiline ranges `2-3,4-4`. |
+| Datetime sampling lacked units and axis findings lacked representative rows. | ✓ CLOSED | `SamplingFacts` now carries `interval_unit` and four location sets (`src/labrecipe/data/inspect.py:37-72`). The probe returned `1.0 s` for a one-second datetime interval and non-empty exact locations for duplicate, reset, irregular, and gap diagnostics. |
 
 ## Requirements Coverage
 
-| Requirement | Status | Evidence or gap |
+| Requirement | Status | Evidence |
 |---|---|---|
-| ING-01 | ✓ SATISFIED | Explicit encoding, delimiter, header, decimal/thousands, NA, quoting, date columns, engine, and dtype behavior is tested for CSV/TSV. |
-| ING-03 | ✓ SATISFIED | Exact bytes are read once, hashed before parsing, and never written. |
-| ING-04 | ✗ BLOCKED | Applied delimiter and other runtime-effective parser facts are returned separately but are not folded into the immutable resolved recipe; the manifest portion is not present in Phase 1. |
-| REC-01 | ✓ SATISFIED | Schema covers source, roles/units, validation, transforms, analyses, figures, outputs, and seed. |
-| REC-02 | ✓ SATISFIED | Safe bounded YAML and strict Pydantic validation reject duplicate/unknown/unsafe/invalid content. |
-| REC-03 | ✗ BLOCKED | Submitted/resolved hashes exist, but the resolved recipe/hash omits registry provider/version facts required by the requirement. |
-| REC-04 | ✓ SATISFIED | Operations, providers, stages, columns, analyses, and figures are validated before source access with actionable diagnostics. |
-| QUAL-01 | ✓ SATISFIED | Controlled roles, explicit unit/unitless declarations, and metadata retention are implemented. |
-| QUAL-02 | ✓ SATISFIED | Pint parses derived units and blocks incompatible dimensionality without conversion. |
-| QUAL-03 | ✗ BLOCKED | Numeric group sampling is covered, but datetime axes are coerced to raw integer storage units and `SamplingFacts` carries no interval unit, so the reported sampling interval is not scientifically interpretable. |
-| QUAL-04 | ✗ BLOCKED | Diagnostic structure/rendering is present, but `source_rows = range(header+2, ...)` is not a true parser-row map and gives wrong representative locations after blank/multiline records; several axis findings also omit representative source-row IDs. |
-| QUAL-05 | ✓ SATISFIED | Inspection is non-mutating and selected stable warning codes are promoted deterministically. |
+| ING-01 | ✓ SATISFIED | CSV/TSV format, delimiter, encoding, header, decimal/thousands, NA tokens, quoting, date policy/columns, engine, and explicit dtypes are modeled, applied, and tested. |
+| ING-03 | ✓ SATISFIED | Exact source bytes are read once, SHA-256 and size are computed before dataframe parsing, and neither source bytes nor raw-stage data are mutated. |
+| ING-04 | ✓ SATISFIED | Every Phase 1 parser interpretation fact is fully defaulted in resolved canonical evidence and separately reported as applied `ParserFacts`. These immutable records are ready for the Phase 4 manifest publisher; final bundle serialization is owned by EVD-02. |
+| REC-01 | ✓ SATISFIED | Strict schema-versioned YAML covers source, column roles/units, validation, transforms, analyses, figures, outputs, and random seed. |
+| REC-02 | ✓ SATISFIED | Bounded `SafeLoader` rejects duplicate keys, unsafe tags, recursive/excessive aliases, excessive nesting, unknown keys, invalid types, duplicate IDs, and non-JSON executable parameters. |
+| REC-03 | ✓ SATISFIED | `RecipeDocument` preserves submitted bytes/hash and frozen defaulted recipe evidence; `ResolvedEvidence` adds ordered provider/version/API/extra facts and a stable complete SHA-256. Provider-version changes alter the complete identity. |
+| REC-04 | ✓ SATISFIED | Planning validates registered operations/providers, stage order/uniqueness, columns, analysis links, and optional dependencies before source I/O, returning typed exceptions with location and hint. |
+| QUAL-01 | ✓ SATISFIED | Axis, signal, group, replicate, metadata, and ignored roles are explicit; scientific units or explicit unitless declarations are retained in immutable column metadata. |
+| QUAL-02 | ✓ SATISFIED | Pint parses derived units and blocks invalid or dimensionally incompatible declarations without changing values. |
+| QUAL-03 | ✓ SATISFIED | Whole/group shape, parsed dtype and parser coercion policy, missing/non-finite values, duplicate rows/axes, direction/resets, interval/MAD/irregularity/gaps, constants, minimum observations, interval units, and group isolation are reported. Datetime seconds and milliseconds regressions pass. |
+| QUAL-04 | ✓ SATISFIED | Diagnostics have immutable stable code, severity, stage, count, affected column/group location, JSON-safe evidence, representative structured source locations where row evidence applies, hint, and deterministic human rendering. |
+| QUAL-05 | ✓ SATISFIED | Inspection and warning promotion do not mutate data or original diagnostics, and selected stable warning codes alone are promoted deterministically. |
 
-**Coverage:** 8/12 Phase 1 requirements satisfied
+**Coverage:** 12/12 Phase 1 requirements satisfied
 
-## Required Artifacts and Wiring
+## Artifact and Wiring Verification
 
-All planned Phase 1 implementation and test artifacts exist and are substantive. The key connections are wired: safe loader → frozen models/canonical identity, planner → registry/provider checks, source adapter → same-byte hash/parse, validation → Pint metadata, inspection → structured diagnostics, and public API → plan-before-I/O ordering.
+All Plan 01-04 artifacts exist and are substantive. The critical runtime links are proven in implementation and tests:
 
-## Critical Gaps
+- strict loader → frozen fully defaulted recipe → canonical submitted/resolved identity;
+- planner → static reference checks → ordered provider evidence → complete resolved hash;
+- exact source bytes → parser-accurate record scanner and dataframe parse → strict alignment guard;
+- declared roles/units → Pint validation → immutable metadata;
+- loaded metadata and structured locations → group-local sampling → unit-bearing, located diagnostics;
+- public API → planning before source I/O → defensive inspection result.
 
-1. **Resolved identity is not fully effective**
-   - `src/labrecipe/recipe/models.py:72` retains `delimiter=None`, while `src/labrecipe/data/sources.py:183` resolves the applied delimiter only after recipe hashing.
-   - `src/labrecipe/recipe/canonical.py:41` canonicalizes the recipe without the provider/version facts stored in `src/labrecipe/plan.py:20-27`.
-   - Fix: create one immutable resolved-plan/recipe evidence object containing effective parser defaults and provider/version facts, define its hash contract, and expose it consistently.
+No code-path evidence depends solely on the 01-04 summary; the former failures were reproduced directly against the current implementation.
 
-2. **Source-row evidence is not parser-accurate**
-   - `src/labrecipe/data/sources.py:219-220` synthesizes consecutive line numbers and therefore mislabels rows after blank lines, multiline quoted fields, or other parser-level line consumption.
-   - Fix: construct physical-record/source locations during the same CSV parse or store a documented logical-row locator; add blank-line and multiline-quoted fixtures and assert diagnostic locations.
+## Remaining Gaps
 
-3. **Datetime sampling has no valid unit contract**
-   - `src/labrecipe/data/inspect.py:125-159` converts datetime values to raw integers, then returns a unitless numeric interval.
-   - Fix: preserve timedelta semantics or convert to the declared axis unit, add interval-unit fields to sampling evidence, and test second/millisecond datetime axes.
-
-4. **Axis diagnostics lack representative point evidence**
-   - `src/labrecipe/data/inspect.py:275-309` reports duplicate/reset/irregular findings without affected source-row IDs.
-   - Fix: retain affected positions from sampling calculations and include representative stable source locations in each diagnostic.
-
-## Recommended Gap-Closure Plan
-
-Create a Phase 1 gap plan with three focused tasks:
-
-1. Resolve and hash effective parser/provider facts with regression tests for default versus explicit equivalent recipes.
-2. Replace arithmetic source-row mapping with parser-accurate logical/physical locations and add blank/multiline dirty fixtures.
-3. Add unit-bearing numeric/datetime sampling evidence and representative axis diagnostic locations, then rerun the full suite, Ruff, build, and wheel smoke test.
+None for the Phase 1 goal or its 12 owned requirements.
 
 ## Human Verification Required
 
-None. The blocking gaps are reproducible with automated probes and fixtures.
+None. All acceptance conditions are deterministic and were verified automatically.
 
 ## Verification Metadata
 
-**Approach:** Goal-backward verification against ROADMAP, REQUIREMENTS, plan must-haves, actual code, and actual tests.  
-**Automated checks:** full pytest, Ruff, no-isolation build, and targeted invariant probes.  
+**Approach:** Goal-backward independent re-verification against ROADMAP, REQUIREMENTS, the previous failure report, Plan/Summary 01-04, actual implementation, full tests, distribution build, and targeted invariant probes.  
+**Verifier changes:** This report only; no implementation or test files were modified and no commit was created.  
 **Verifier:** independent Phase 1 verification agent.
 
 ---
-*Verified: 2026-07-14T08:41:28Z*
+*Verified: 2026-07-14T08:55:44Z*
