@@ -119,7 +119,7 @@ class SourceLocation:
     physical_start_cell: str | None = None
     physical_end_cell: str | None = None
 
-    def as_record(self) -> dict[str, int]:
+    def as_record(self) -> dict[str, int | str]:
         record: dict[str, int | str] = {
             "logical_record": self.logical_record,
             "physical_start_line": self.physical_start_line,

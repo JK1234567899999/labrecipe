@@ -1,4 +1,4 @@
-"""Single-read, byte-faithful CSV and TSV ingestion."""
+"""Single-read, byte-faithful tabular source ingestion."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import pandas as pd
 from ..diagnostics import Diagnostic, DiagnosticSeverity
 from ..errors import SourceFormatError, SourceNotFoundError
 from ..hashing import hash_bytes
-from ..recipe.models import ParserConfig, SourceConfig
+from ..recipe.models import ParserConfig, SourceConfig, SourceSpec, XlsxSourceSpec
 from .models import LoadedDataset, ParserFacts, SourceFacts, SourceLocation
 
 _DTYPES: dict[str, str] = {
@@ -152,7 +152,7 @@ def _read_options(parser: ParserConfig, delimiter: str) -> dict[str, Any]:
 
 
 def load_source(
-    source: SourceConfig,
+    source: SourceSpec,
     path: str | Path,
     *,
     output_path: str | Path | None = None,
@@ -190,7 +190,7 @@ def load_source(
                     "SOURCE_NOT_FILE",
                     "The declared source is not a regular file.",
                     location="source.path",
-                    hint="Reference one local CSV or TSV file.",
+                    hint="Reference one supported local tabular source file.",
                 )
             ]
         )
@@ -221,6 +221,11 @@ def load_source(
                 )
             ]
         ) from exc
+
+    if isinstance(source, XlsxSourceSpec):
+        from .excel import load_xlsx_bytes
+
+        return load_xlsx_bytes(source, content)
 
     delimiter = _delimiter(source)
     if len(delimiter) != 1:
