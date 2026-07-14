@@ -46,7 +46,7 @@ LabRecipe는 계측기에서 내보낸 CSV, TSV와 명시적으로 범위가 제
 
 ## Current State
 
-**v1.0 Initial Release 완료:** 5개 단계, 18개 계획, 42개 작업과 41개 요구사항이 독립 검증 및 교차단계 감사를 통과했다. 로컬 core/Excel wheel smoke까지 완료했으며, 실제 GitHub-hosted 18-job 관찰과 PyPI 게시만 저장소 소유자 게이트로 남아 있다.
+**v1.0 Initial Release 완료 (Python package 0.1.0):** 5개 단계, 18개 계획, 42개 작업과 41개 요구사항이 독립 검증 및 교차단계 감사를 통과했다. 로컬 core/Excel wheel smoke까지 완료했으며, 실제 GitHub-hosted 18-job 관찰과 PyPI 게시만 저장소 소유자 게이트로 남아 있다.
 
 ## Next Milestone Goals
 

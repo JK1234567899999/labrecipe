@@ -1,10 +1,13 @@
 # Project Milestones: LabRecipe
 
-## v1.0 Initial Release — 2026-07-14
+## v1.0 Initial Release — 2026-07-14 (package 0.1.0)
 
 LabRecipe v1.0 delivers a recipe-driven, non-mutating scientific analysis engine whose
 preprocessing, metrics, figures, and provenance can be reproduced from the same source bytes and
 resolved recipe.
+
+The planning milestone is `v1.0`; its first public Python distribution is version `0.1.0` and uses
+the release tag `v0.1.0`.
 
 ### Delivered
 

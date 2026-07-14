@@ -1,7 +1,7 @@
 # v1.0 Initial Release Retrospective
 
 **Shipped:** 2026-07-14  
-**Scope:** 5 phases, 18 plans, 42 tasks, 41 requirements
+**Scope:** Planning milestone v1.0; Python package 0.1.0; 5 phases, 18 plans, 42 tasks, 41 requirements
 
 ## What We Built
 
