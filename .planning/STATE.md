@@ -1,10 +1,10 @@
 ---
 gsd_state_version: 1.0
 milestone: v1.0
-milestone_name: milestone
-status: completing
-stopped_at: Milestone v1.0 audit passed — ready for completion
-last_updated: "2026-07-14T12:29:57.765Z"
+milestone_name: Initial Release
+status: complete
+stopped_at: Milestone v1.0 Initial Release complete
+last_updated: "2026-07-14T12:37:00.891Z"
 last_activity: 2026-07-14
 progress:
   total_phases: 5
@@ -21,13 +21,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-14)
 
 **Core value:** 같은 원자료와 분석 레시피를 사용하면 누구나 동일한 전처리, 수치 결과, 그림과 provenance를 재생성할 수 있어야 한다.
-**Current focus:** Phase 5 plan execution complete — ready for phase verification
+**Current focus:** v1.0 is complete; collect user feedback and prepare owner-controlled publication
 
 ## Current Position
 
-Phase: 05 of 5 (real data validation and release hardening)
-Plan: 3 of 3 complete
-Status: Milestone v1.0 audit passed — ready for completion
+Milestone: v1.0 Initial Release
+Phase: 5 of 5 complete
+Status: Complete — verified local release candidate
 Last activity: 2026-07-14
 
 Progress: [██████████] 100%
@@ -122,6 +122,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-14T12:24:01.317Z
-Stopped at: Milestone v1.0 audit passed — ready for completion
+Last session: 2026-07-14T12:37:00.891Z
+Stopped at: Milestone v1.0 Initial Release complete
 Resume file: None
