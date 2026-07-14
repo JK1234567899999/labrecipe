@@ -303,10 +303,78 @@ class FigureSpec(OperationSpec):
     analyses: tuple[str, ...] = ()
 
 
+class NumericTolerance(FrozenModel):
+    """Reference-oriented tolerance for one floating artifact column."""
+
+    rtol: float = Field(default=1e-12, ge=0.0, allow_inf_nan=False, strict=True)
+    atol: float = Field(default=0.0, ge=0.0, allow_inf_nan=False, strict=True)
+
+
 class OutputsConfig(FrozenModel):
     directory: str = "labrecipe-output"
+    stage_selection: Literal["all_derived"] | tuple[str, ...] = "all_derived"
     data_formats: tuple[Literal["csv"], ...] = ("csv",)
     figure_formats: tuple[Literal["png", "svg", "pdf"], ...] = ("png",)
+    default_numeric_tolerance: NumericTolerance | None = Field(
+        default_factory=NumericTolerance
+    )
+    numeric_tolerances: Mapping[str, Mapping[str, NumericTolerance]] = Field(
+        default_factory=dict
+    )
+
+    @field_validator("directory")
+    @classmethod
+    def normalize_output_directory(cls, value: str) -> str:
+        candidate = value.replace("\\", "/")
+        path = PurePosixPath(candidate)
+        if path.is_absolute() or (len(candidate) >= 2 and candidate[1] == ":"):
+            raise ValueError("outputs.directory must be a relative logical path")
+        parts = [part for part in path.parts if part not in ("", ".")]
+        if not parts or ".." in parts:
+            raise ValueError("outputs.directory must stay within the recipe directory")
+        return PurePosixPath(*parts).as_posix()
+
+    @field_validator("stage_selection")
+    @classmethod
+    def validate_stage_selection(
+        cls, value: Literal["all_derived"] | tuple[str, ...]
+    ) -> Literal["all_derived"] | tuple[str, ...]:
+        if isinstance(value, tuple) and (
+            not value or len(value) != len(set(value)) or any(not item for item in value)
+        ):
+            raise ValueError("outputs.stage_selection must contain unique nonempty stage IDs")
+        return value
+
+    @field_validator("data_formats", "figure_formats")
+    @classmethod
+    def validate_output_formats(cls, value: tuple[str, ...]) -> tuple[str, ...]:
+        if not value or len(value) != len(set(value)):
+            raise ValueError("output formats must be unique and nonempty")
+        return value
+
+    @field_validator("numeric_tolerances", mode="after")
+    @classmethod
+    def freeze_numeric_tolerances(
+        cls, value: Mapping[str, Mapping[str, NumericTolerance]]
+    ) -> Mapping[str, Mapping[str, NumericTolerance]]:
+        frozen: dict[str, Mapping[str, NumericTolerance]] = {}
+        for artifact, columns in value.items():
+            if not artifact or not columns or any(not column for column in columns):
+                raise ValueError("numeric tolerance stage and column IDs must be nonempty")
+            frozen[artifact] = MappingProxyType(dict(columns))
+        return MappingProxyType(frozen)
+
+    @field_serializer("numeric_tolerances")
+    def serialize_numeric_tolerances(
+        self, value: Mapping[str, Mapping[str, NumericTolerance]]
+    ) -> dict[str, dict[str, dict[str, float]]]:
+        return {
+            stage: {
+                column: tolerance.model_dump(mode="json")
+                for column, tolerance in columns.items()
+            }
+            for stage, columns in value.items()
+        }
 
 
 class Recipe(FrozenModel):

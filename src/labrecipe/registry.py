@@ -33,6 +33,10 @@ class RegistryEntry:
     api_version: str = "1"
     required_extra: str | None = None
     provider_import: str | None = None
+    stochastic: bool = False
+    rng_algorithm: str | None = None
+    resample_parameter: str | None = None
+    batch_parameter: str | None = None
 
     def is_available(self) -> bool:
         """Check an optional provider without importing executable recipe content."""
@@ -136,6 +140,10 @@ class TransformDescriptor:
     input_parameter_fields: tuple[str, ...] = ()
     output_parameter_fields: tuple[str, ...] = ()
     preconditions: tuple[str, ...] = ()
+    stochastic: bool = False
+    rng_algorithm: str | None = None
+    resample_parameter: str | None = None
+    batch_parameter: str | None = None
     category: OperationCategory = OperationCategory.TRANSFORM
 
     def __post_init__(self) -> None:
@@ -172,6 +180,10 @@ class AnalysisDescriptor:
     api_version: str = "1"
     required_extra: str | None = None
     provider_import: str | None = None
+    stochastic: bool = False
+    rng_algorithm: str | None = None
+    resample_parameter: str | None = None
+    batch_parameter: str | None = None
     category: OperationCategory = OperationCategory.ANALYSIS
 
     def __post_init__(self) -> None:
@@ -210,6 +222,10 @@ class FigureDescriptor:
     api_version: str = "1"
     required_extra: str | None = None
     provider_import: str | None = "matplotlib"
+    stochastic: bool = False
+    rng_algorithm: str | None = None
+    resample_parameter: str | None = None
+    batch_parameter: str | None = None
     category: OperationCategory = OperationCategory.FIGURE
 
     def __post_init__(self) -> None:

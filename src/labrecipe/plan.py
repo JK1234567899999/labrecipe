@@ -5,7 +5,8 @@ from __future__ import annotations
 import importlib.metadata
 import importlib.util
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from pathlib import PurePosixPath
 from types import MappingProxyType
 from typing import Any
 
@@ -14,8 +15,9 @@ from pydantic import BaseModel, ValidationError
 from .diagnostics import Diagnostic, DiagnosticSeverity
 from .errors import RecipeValidationError, UnknownOperationError
 from .hashing import canonical_json, hash_bytes
+from .randomness import OperationRngRecord, derive_operation_rng
 from .recipe.canonical import ProviderFact, RecipeDocument, ResolvedEvidence, resolve_evidence
-from .recipe.models import JsonValue, Recipe, XlsxSourceSpec
+from .recipe.models import ColumnRole, JsonValue, NumericTolerance, Recipe, XlsxSourceSpec
 from .registry import (
     AnalysisDescriptor,
     ColumnSchema,
@@ -42,6 +44,45 @@ class PlannedOperation:
     source_stage: str
     output_stage: str | None
     parameters: Mapping[str, JsonValue]
+    randomness: OperationRngRecord | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ResolvedOutputPolicy:
+    """Fully expanded logical output selection and numeric equivalence policy."""
+
+    directory: str
+    stages: tuple[str, ...]
+    data_formats: tuple[str, ...]
+    figure_formats: tuple[str, ...]
+    numeric_tolerances: Mapping[str, Mapping[str, NumericTolerance]]
+
+    def __post_init__(self) -> None:
+        object.__setattr__(
+            self,
+            "numeric_tolerances",
+            MappingProxyType(
+                {
+                    stage: MappingProxyType(dict(columns))
+                    for stage, columns in self.numeric_tolerances.items()
+                }
+            ),
+        )
+
+    def as_record(self) -> dict[str, Any]:
+        return {
+            "directory": self.directory,
+            "stages": list(self.stages),
+            "data_formats": list(self.data_formats),
+            "figure_formats": list(self.figure_formats),
+            "numeric_tolerances": {
+                stage: {
+                    column: tolerance.model_dump(mode="json")
+                    for column, tolerance in columns.items()
+                }
+                for stage, columns in self.numeric_tolerances.items()
+            },
+        }
 
 
 @dataclass(frozen=True, slots=True)
@@ -52,6 +93,7 @@ class ExecutionPlan:
     stages: tuple[str, ...]
     stage_schemas: Mapping[str, tuple[ColumnSchema, ...]]
     operations: tuple[PlannedOperation, ...]
+    outputs: ResolvedOutputPolicy
     resolved: ResolvedEvidence
 
     def __post_init__(self) -> None:
@@ -210,6 +252,96 @@ def _require_stage(
         raise RecipeValidationError(diagnostics=[diagnostic])
 
 
+def _resolve_outputs(
+    recipe: Recipe,
+    stages: tuple[str, ...],
+    schemas: Mapping[str, tuple[ColumnSchema, ...]],
+) -> ResolvedOutputPolicy:
+    source_path = PurePosixPath(recipe.source.path)
+    output_path = PurePosixPath(recipe.outputs.directory)
+    if (
+        output_path == source_path
+        or output_path in source_path.parents
+        or source_path in output_path.parents
+    ):
+        diagnostic = _diagnostic(
+            code="OUTPUT_SOURCE_ALIAS",
+            message="Output directory must not alias or contain the declared source path.",
+            location="outputs.directory",
+            details={"output": output_path.as_posix(), "source": source_path.as_posix()},
+            hint="Choose a separate recipe-relative output directory.",
+        )
+        raise RecipeValidationError(diagnostics=[diagnostic])
+
+    selection = recipe.outputs.stage_selection
+    selected = stages[1:] if selection == "all_derived" else tuple(selection)
+    unknown = tuple(stage for stage in selected if stage not in stages)
+    if unknown:
+        diagnostic = _diagnostic(
+            code="OUTPUT_STAGE_UNKNOWN",
+            message=f"Unknown output stage(s): {', '.join(unknown)}.",
+            location="outputs.stage_selection",
+            details={"missing": list(unknown), "available": list(stages)},
+            hint="Select raw or a stage produced by a declared transform.",
+        )
+        raise RecipeValidationError(diagnostics=[diagnostic])
+
+    overrides = recipe.outputs.numeric_tolerances
+    unknown_tolerance_stages = tuple(stage for stage in overrides if stage not in selected)
+    if unknown_tolerance_stages:
+        diagnostic = _diagnostic(
+            code="OUTPUT_TOLERANCE_STAGE_UNKNOWN",
+            message="Numeric tolerances reference an unselected output stage.",
+            location="outputs.numeric_tolerances",
+            details={"stages": list(unknown_tolerance_stages), "selected": list(selected)},
+            hint="Declare tolerances only for selected output stages.",
+        )
+        raise RecipeValidationError(diagnostics=[diagnostic])
+
+    resolved: dict[str, dict[str, NumericTolerance]] = {}
+    for stage in selected:
+        schema = schemas[stage]
+        names = {column.name for column in schema}
+        stage_overrides = overrides.get(stage, {})
+        unknown_columns = tuple(column for column in stage_overrides if column not in names)
+        if unknown_columns:
+            diagnostic = _diagnostic(
+                code="OUTPUT_TOLERANCE_COLUMN_UNKNOWN",
+                message="Numeric tolerances reference unknown stage columns.",
+                location=f"outputs.numeric_tolerances.{stage}",
+                details={"columns": list(unknown_columns), "available": sorted(names)},
+                hint="Use exact column names present in the selected stage.",
+            )
+            raise RecipeValidationError(diagnostics=[diagnostic])
+        columns: dict[str, NumericTolerance] = dict(stage_overrides)
+        floating_candidates = tuple(
+            column.name
+            for column in schema
+            if column.role in {ColumnRole.AXIS, ColumnRole.SIGNAL}
+        )
+        for column in floating_candidates:
+            if column not in columns and recipe.outputs.default_numeric_tolerance is not None:
+                columns[column] = recipe.outputs.default_numeric_tolerance
+        missing = tuple(column for column in floating_candidates if column not in columns)
+        if missing:
+            diagnostic = _diagnostic(
+                code="OUTPUT_TOLERANCE_MISSING",
+                message="Selected floating outputs require an explicit numeric tolerance.",
+                location=f"outputs.numeric_tolerances.{stage}",
+                details={"columns": list(missing)},
+                hint="Set default_numeric_tolerance or declare each selected column.",
+            )
+            raise RecipeValidationError(diagnostics=[diagnostic])
+        resolved[stage] = columns
+    return ResolvedOutputPolicy(
+        directory=recipe.outputs.directory,
+        stages=selected,
+        data_formats=recipe.outputs.data_formats,
+        figure_formats=recipe.outputs.figure_formats,
+        numeric_tolerances=resolved,
+    )
+
+
 def _planned(
     *,
     operation_id: str,
@@ -232,6 +364,57 @@ def _planned(
         output_stage=output_stage,
         parameters=MappingProxyType(dict(parameters)),
     )
+
+
+def _resolve_operation_randomness(
+    recipe: Recipe,
+    operations: tuple[PlannedOperation, ...],
+    registry: OperationRegistry,
+) -> tuple[PlannedOperation, ...]:
+    resolved: list[PlannedOperation] = []
+    for operation in operations:
+        entry = registry.get(operation.category, operation.name)
+        assert entry is not None
+        if not entry.stochastic:
+            resolved.append(operation)
+            continue
+        if (
+            entry.rng_algorithm is None
+            or entry.resample_parameter is None
+            or entry.batch_parameter is None
+            or entry.resample_parameter not in operation.parameters
+            or entry.batch_parameter not in operation.parameters
+        ):
+            diagnostic = _diagnostic(
+                code="RNG_FACTS_REQUIRED",
+                message=(
+                    "Stochastic operations require declared algorithm, resample, "
+                    "and batch facts."
+                ),
+                location=f"{operation.category.value}.{operation.id}.parameters",
+                details={"operation_id": operation.id, "operation": operation.name},
+                hint="Register and provide the operation's resample and batch parameter facts.",
+            )
+            raise RecipeValidationError(diagnostics=[diagnostic])
+        resample_count = operation.parameters[entry.resample_parameter]
+        batch_count = operation.parameters[entry.batch_parameter]
+        if isinstance(resample_count, bool) or not isinstance(resample_count, int):
+            resample_count = -1
+        if isinstance(batch_count, bool) or not isinstance(batch_count, int):
+            batch_count = 0
+        _, record = derive_operation_rng(
+            recipe.random_seed,
+            operation.category.value,
+            operation.id,
+            stochastic=True,
+            algorithm=entry.rng_algorithm,
+            provider=entry.provider,
+            provider_version=entry.version,
+            resample_count=resample_count,
+            batch_count=batch_count,
+        )
+        resolved.append(replace(operation, randomness=record))
+    return tuple(resolved)
 
 
 def _parameter_column_values(value: Any, *, mapping_side: str) -> tuple[str, ...]:
@@ -573,7 +756,7 @@ def plan_recipe(
             )
         )
 
-    operations = tuple(planned)
+    operations = _resolve_operation_randomness(recipe, tuple(planned), registry)
     providers = source_providers + tuple(
         ProviderFact(
             operation_id=operation.id,
@@ -591,5 +774,6 @@ def plan_recipe(
         stages=tuple(stages),
         stage_schemas=stage_schemas,
         operations=operations,
+        outputs=_resolve_outputs(recipe, tuple(stages), stage_schemas),
         resolved=resolve_evidence(recipe, providers),
     )

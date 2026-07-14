@@ -83,3 +83,9 @@ class TransformError(LabRecipeError):
         self.stage_store = stage_store
         self.records = records
         super().__init__(message, diagnostics=diagnostics)
+
+
+class SerializationError(LabRecipeError):
+    """Raised when a logical artifact cannot satisfy its deterministic contract."""
+
+    default_message = "A logical artifact could not be serialized or compared safely."
