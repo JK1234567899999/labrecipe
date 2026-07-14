@@ -164,3 +164,25 @@ def test_bundle_rejects_missing_figure_asset(tmp_path: Path) -> None:
     bad = replace(result, figures=replace(result.figures, figures=(figure,)))
     with pytest.raises(InventoryError, match="formats"):
         assemble_bundle(bad)
+
+
+def test_grouped_analysis_tables_receive_stable_result_suffixes(tmp_path: Path) -> None:
+    result = scientific_result(tmp_path)
+    analysis = result.analyses.results[0]
+    grouped = replace(
+        result,
+        analyses=replace(
+            result.analyses,
+            results=(
+                replace(analysis, group_key=(("device", "D1"),)),
+                replace(analysis, group_key=(("device", "D2"),)),
+            ),
+        ),
+    )
+
+    bundle = assemble_bundle(grouped)
+
+    assert [path for path in bundle.paths if "distribution_bins" in path] == [
+        "tables/dist--distribution_bins--result-0001.csv",
+        "tables/dist--distribution_bins--result-0002.csv",
+    ]

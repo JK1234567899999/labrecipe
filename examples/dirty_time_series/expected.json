@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "example_id": "dirty_time_series",
+  "diagnostics": [
+    {"code": "AXIS_DUPLICATE", "severity": "warning", "count": 7},
+    {"code": "AXIS_GAP", "severity": "warning", "count": 1},
+    {"code": "AXIS_IRREGULAR_SAMPLING", "severity": "warning", "count": 4},
+    {"code": "AXIS_NON_MONOTONIC", "severity": "warning", "count": 1},
+    {"code": "COLUMN_CONSTANT", "severity": "warning", "count": 9},
+    {"code": "COLUMN_MISSING_VALUES", "severity": "warning", "count": 1},
+    {"code": "COLUMN_NONFINITE_VALUES", "severity": "warning", "count": 1}
+  ],
+  "source_evidence": {
+    "missing_source_row_ids": [5],
+    "positive_infinity_source_row_ids": [6],
+    "duplicate_source_row_ids": [5, 7],
+    "duplicate_excluded_source_row_ids": [7],
+    "nonmonotonic_source_row_ids": [5],
+    "gap_right_source_row_ids": [8]
+  },
+  "masks": [
+    {"step": "source", "kind": "missing", "column": "signal_V", "group": {}, "source_row_ids": [5]},
+    {"step": "source", "kind": "nonfinite", "column": "signal_V", "group": {}, "source_row_ids": [6]},
+    {"step": "resolve_duplicate_axis", "kind": "excluded", "column": null, "group": {"device": "D1", "replicate": "R1"}, "source_row_ids": [7]},
+    {"step": "interpolate_nonfinite", "kind": "missing", "column": "signal_V", "group": {"device": "D1", "replicate": "R1"}, "source_row_ids": [5]},
+    {"step": "interpolate_nonfinite", "kind": "imputed", "column": "signal_V", "group": {"device": "D1", "replicate": "R1"}, "source_row_ids": [5]},
+    {"step": "interpolate_nonfinite", "kind": "nonfinite", "column": "signal_V", "group": {"device": "D1", "replicate": "R2"}, "source_row_ids": [6]},
+    {"step": "interpolate_nonfinite", "kind": "imputed", "column": "signal_V", "group": {"device": "D1", "replicate": "R2"}, "source_row_ids": [6]}
+  ],
+  "groups": {"group_columns": ["device"], "groups": ["D1"], "replicate_columns": ["replicate"], "replicates": ["R1", "R2"], "experimental_units": 2},
+  "metrics": [
+    {"analysis_id": "replicate_summary", "metric": "mean", "group": {"device": "D1"}, "replicate": {"replicate": "R1"}, "value": 3.0, "unit": "V", "rtol": 1e-12, "atol": 0.0, "effective_n": 2, "source_stage": "cleaned", "source_row_ids": [1, 3], "excluded_source_row_ids": [5, 6, 7]},
+    {"analysis_id": "replicate_summary", "metric": "mean", "group": {"device": "D1"}, "replicate": {"replicate": "R2"}, "value": 13.5, "unit": "V", "rtol": 1e-12, "atol": 0.0, "effective_n": 4, "source_stage": "cleaned", "source_row_ids": [2, 4, 8, 9], "excluded_source_row_ids": [5, 6]}
+  ],
+  "required_artifacts": ["recipe.source.yaml", "recipe.resolved.json", "data/stages/raw.csv", "data/stages/raw.schema.json", "data/stages/ordered.csv", "data/stages/ordered.schema.json", "data/stages/unique_axis.csv", "data/stages/unique_axis.schema.json", "data/stages/cleaned.csv", "data/stages/cleaned.schema.json", "tables/metrics.csv", "tables/metrics.json", "figures/dirty_trace.png", "reports/quality.md", "reports/diagnostics.json", "manifest.json"],
+  "lineage_references": [
+    {"artifact": "metrics.json", "stage": "cleaned", "columns": ["signal_V"]},
+    {"artifact": "dirty_trace.png", "stage": "cleaned", "columns": ["time_s", "signal_V"]}
+  ],
+  "figure": {"id": "dirty_trace", "source_stages": ["cleaned"], "x_column": "time_s", "y_columns": ["signal_V"]}
+}

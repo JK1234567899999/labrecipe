@@ -1,0 +1,122 @@
+schema_version: 1
+source:
+  path: data.csv
+  format: csv
+  parser:
+    encoding: utf-8
+    delimiter: ","
+    header: 0
+    decimal: "."
+    thousands: null
+    na_values: [""]
+    keep_default_na: false
+    quoting: 0
+    date_policy: none
+    date_columns: []
+    engine: python
+    dtypes:
+      time_s: float
+      signal_V: float
+      device: string
+      replicate: string
+columns:
+  - name: time_s
+    role: axis
+    unit: s
+  - name: signal_V
+    role: signal
+    unit: V
+  - name: device
+    role: group
+    unitless: true
+  - name: replicate
+    role: replicate
+    unitless: true
+validation:
+  promote_warnings: []
+  minimum_observations: 3
+  gap_factor: 3.0
+transforms:
+  - id: order_within_replicate
+    operation: sort.stable
+    input_stage: raw
+    output_stage: ordered
+    columns: [time_s]
+    parameters:
+      keys: [time_s]
+      ascending: [true]
+  - id: resolve_duplicate_axis
+    operation: duplicates.handle
+    input_stage: ordered
+    output_stage: unique_axis
+    columns: [time_s]
+    parameters:
+      subset: [time_s]
+      policy: drop_last
+  - id: interpolate_nonfinite
+    operation: missing.handle
+    input_stage: unique_axis
+    output_stage: cleaned
+    columns: [signal_V]
+    parameters:
+      columns: [signal_V]
+      policy: interpolate
+      include_infinite: true
+      axis: time_s
+      method: linear
+      max_gap_samples: 1
+      max_gap_axis: 2.5
+      limit_area: inside
+analyses:
+  - id: replicate_summary
+    operation: summary
+    stage: cleaned
+    columns: [time_s, signal_V, device, replicate]
+    parameters:
+      signals: [signal_V]
+      axis: null
+      metrics: [count, mean]
+      quantiles: []
+      quantile_method: linear
+      mad_scale: raw
+      missing_policy: exclude
+      gap_policy: segment
+      group_columns: [device]
+      replicate_columns: [replicate]
+      aggregation: rows
+      replicate_reducer: null
+      group_dispersion: null
+figures:
+  - id: dirty_trace
+    operation: trace_overlay
+    stage: cleaned
+    columns: [time_s, signal_V, device, replicate]
+    analyses: []
+    parameters:
+      source_stages: [cleaned]
+      x_column: time_s
+      y_columns: [signal_V]
+      group_columns: [device]
+      replicate_columns: [replicate]
+      width_inches: 5.0
+      height_inches: 3.0
+      dpi: 100
+      formats: [png]
+      title: Explicitly handled dirty time series
+      x_label: null
+      y_label: null
+      x_limits: null
+      y_limits: null
+      style: labrecipe
+      analysis_id: null
+      table_id: null
+outputs:
+  directory: bundle
+  stage_selection: [raw, ordered, unique_axis, cleaned]
+  data_formats: [csv]
+  figure_formats: [png]
+  default_numeric_tolerance:
+    rtol: 1.0e-12
+    atol: 0.0
+  numeric_tolerances: {}
+random_seed: 20260714

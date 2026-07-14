@@ -1,0 +1,92 @@
+schema_version: 1
+source:
+  path: data.csv
+  format: csv
+  parser:
+    encoding: utf-8
+    delimiter: ","
+    header: 0
+    decimal: "."
+    thousands: null
+    na_values: []
+    keep_default_na: false
+    quoting: 0
+    date_policy: none
+    date_columns: []
+    engine: python
+    dtypes:
+      time_s: float
+      signal_V: float
+columns:
+  - name: time_s
+    role: axis
+    unit: s
+  - name: signal_V
+    role: signal
+    unit: V
+validation:
+  promote_warnings: []
+  minimum_observations: 5
+  gap_factor: 5.0
+transforms:
+  - id: order_time
+    operation: sort.stable
+    input_stage: raw
+    output_stage: ordered
+    columns: [time_s]
+    parameters:
+      keys: [time_s]
+      ascending: [true]
+analyses:
+  - id: linear_summary
+    operation: summary
+    stage: ordered
+    columns: [time_s, signal_V]
+    parameters:
+      signals: [signal_V]
+      axis: time_s
+      metrics: [count, mean, area, gradient]
+      quantiles: []
+      quantile_method: linear
+      mad_scale: raw
+      missing_policy: error
+      gap_policy: error
+      group_columns: []
+      replicate_columns: []
+      aggregation: rows
+      replicate_reducer: null
+      group_dispersion: null
+figures:
+  - id: linear_trace
+    operation: trace_overlay
+    stage: ordered
+    columns: [time_s, signal_V]
+    analyses: []
+    parameters:
+      source_stages: [ordered]
+      x_column: time_s
+      y_columns: [signal_V]
+      group_columns: []
+      replicate_columns: []
+      width_inches: 5.0
+      height_inches: 3.0
+      dpi: 100
+      formats: [png]
+      title: Clean linear time series
+      x_label: null
+      y_label: null
+      x_limits: null
+      y_limits: null
+      style: labrecipe
+      analysis_id: null
+      table_id: null
+outputs:
+  directory: bundle
+  stage_selection: [raw, ordered]
+  data_formats: [csv]
+  figure_formats: [png]
+  default_numeric_tolerance:
+    rtol: 1.0e-12
+    atol: 0.0
+  numeric_tolerances: {}
+random_seed: 20260714

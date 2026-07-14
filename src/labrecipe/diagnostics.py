@@ -7,7 +7,14 @@ from enum import StrEnum
 from types import MappingProxyType
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_serializer,
+    field_validator,
+    model_validator,
+)
 
 type JsonScalar = str | int | float | bool | None
 type JsonValue = JsonScalar | list[JsonValue] | dict[str, JsonValue]
@@ -74,6 +81,12 @@ class Diagnostic(BaseModel):
     def freeze_details(self) -> Diagnostic:
         object.__setattr__(self, "details", _freeze_json(_json_safe(self.details)))
         return self
+
+    @field_serializer("details")
+    def serialize_details(self, value: Mapping[str, JsonValue]) -> dict[str, JsonValue]:
+        safe = _json_safe(value)
+        assert isinstance(safe, dict)
+        return safe
 
     def as_record(self) -> dict[str, JsonValue]:
         """Return a stable JSON-safe record in declared field order."""

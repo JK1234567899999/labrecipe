@@ -7,6 +7,7 @@ import pytest
 import yaml
 
 from labrecipe import analyze_source
+from labrecipe.diagnostics import Diagnostic, DiagnosticSeverity
 from labrecipe.errors import SerializationError
 from labrecipe.provenance import (
     ArtifactRecord,
@@ -326,3 +327,20 @@ def test_environment_facts_are_sanitized_and_stable_shape(tmp_path: Path) -> Non
     assert facts.labrecipe_version
     assert facts.os and facts.architecture
     assert all(not value.startswith("/") for _, value in (*facts.providers, *facts.renderer))
+
+
+def test_nested_diagnostic_details_serialize_as_canonical_json() -> None:
+    diagnostic = Diagnostic(
+        code="NESTED_EVIDENCE",
+        severity=DiagnosticSeverity.WARNING,
+        stage="inspect",
+        message="Nested source evidence remains serializable.",
+        count=1,
+        details={"group": {"device": "D1"}, "rows": [1, 2]},
+    )
+
+    assert canonical_json_bytes(diagnostic) == (
+        b'{"code":"NESTED_EVIDENCE","count":1,"details":{"group":{"device":"D1"},'
+        b'"rows":[1,2]},"hint":null,"location":null,"message":"Nested source evidence '
+        b'remains serializable.","severity":"warning","stage":"inspect"}\n'
+    )

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "example_id": "clean_time_series",
+  "diagnostics": [],
+  "masks": [],
+  "groups": {"group_columns": [], "replicate_columns": [], "experimental_units": 5},
+  "metrics": [
+    {"analysis_id": "linear_summary", "metric": "mean", "group": {}, "replicate": {}, "value": 5.0, "unit": "V", "rtol": 1e-12, "atol": 0.0, "effective_n": 5, "source_stage": "ordered"},
+    {"analysis_id": "linear_summary", "metric": "area", "group": {}, "replicate": {}, "value": 20.0, "unit": "second * volt", "rtol": 1e-12, "atol": 0.0, "effective_n": 5, "source_stage": "ordered"},
+    {"analysis_id": "linear_summary", "metric": "gradient", "group": {}, "replicate": {}, "value": [2.0, 2.0, 2.0, 2.0, 2.0], "unit": "volt / second", "rtol": 1e-12, "atol": 0.0, "effective_n": 5, "source_stage": "ordered"}
+  ],
+  "required_artifacts": ["recipe.source.yaml", "recipe.resolved.json", "data/stages/raw.csv", "data/stages/raw.schema.json", "data/stages/ordered.csv", "data/stages/ordered.schema.json", "tables/metrics.csv", "tables/metrics.json", "tables/linear_summary--gradient_values.csv", "figures/linear_trace.png", "reports/quality.md", "reports/diagnostics.json", "manifest.json"],
+  "lineage_references": [
+    {"artifact": "metrics.json", "stage": "ordered", "columns": ["signal_V", "time_s"]},
+    {"artifact": "linear_trace.png", "stage": "ordered", "columns": ["time_s", "signal_V"]}
+  ],
+  "figure": {"id": "linear_trace", "source_stages": ["ordered"], "x_column": "time_s", "y_columns": ["signal_V"]}
+}

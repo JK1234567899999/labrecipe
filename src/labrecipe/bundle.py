@@ -396,17 +396,32 @@ def assemble_bundle(result: ScientificRunResult) -> BundleAssembly:
             data,
         )
 
+    table_totals: dict[tuple[str, str], int] = {}
+    for analysis in result.analyses.results:
+        for table in analysis.tables:
+            key = (analysis.analysis_id, table.name)
+            table_totals[key] = table_totals.get(key, 0) + 1
+    table_occurrences: dict[tuple[str, str], int] = {}
     for analysis in result.analyses.results:
         safe_analysis = _safe_id(analysis.analysis_id, "analyses.id")
         reference = stage_reference(result, analysis.source_stage, analysis.columns)
         for table in analysis.tables:
             safe_table = _safe_id(table.name, f"analyses.{analysis.analysis_id}.tables")
+            key = (analysis.analysis_id, table.name)
+            occurrence = table_occurrences.get(key, 0) + 1
+            table_occurrences[key] = occurrence
+            result_suffix = (
+                f"--result-{occurrence:04d}" if table_totals[key] > 1 else ""
+            )
             frame = pd.DataFrame([dict(row) for row in table.rows], columns=list(table.columns))
-            artifact_id = f"table:{analysis.analysis_id}:{table.name}"
+            artifact_id = (
+                f"table:{analysis.analysis_id}:{table.name}"
+                f"{':result-' + format(occurrence, '04d') if result_suffix else ''}"
+            )
             add(
                 ArtifactSpec(
-                    id=f"table.{safe_analysis}.{safe_table}",
-                    path=f"tables/{safe_analysis}--{safe_table}.csv",
+                    id=f"table.{safe_analysis}.{safe_table}{result_suffix}",
+                    path=f"tables/{safe_analysis}--{safe_table}{result_suffix}.csv",
                     kind="analysis_table",
                     media_type="text/csv",
                     generating_step="analysis",

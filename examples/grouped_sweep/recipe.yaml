@@ -1,0 +1,118 @@
+schema_version: 1
+source:
+  path: data.tsv
+  format: tsv
+  parser:
+    encoding: utf-8
+    delimiter: "\t"
+    header: 0
+    decimal: "."
+    thousands: null
+    na_values: []
+    keep_default_na: false
+    quoting: 0
+    date_policy: none
+    date_columns: []
+    engine: python
+    dtypes:
+      device: string
+      replicate: string
+      voltage_V: float
+      current_A: float
+columns:
+  - name: device
+    role: group
+    unitless: true
+  - name: replicate
+    role: replicate
+    unitless: true
+  - name: voltage_V
+    role: axis
+    unit: V
+  - name: current_A
+    role: signal
+    unit: A
+validation:
+  promote_warnings: []
+  minimum_observations: 3
+  gap_factor: 5.0
+transforms:
+  - id: order_sweep
+    operation: sort.stable
+    input_stage: raw
+    output_stage: ordered
+    columns: [voltage_V]
+    parameters:
+      keys: [voltage_V]
+      ascending: [true]
+analyses:
+  - id: replicate_gradients
+    operation: summary
+    stage: ordered
+    columns: [device, replicate, voltage_V, current_A]
+    parameters:
+      signals: [current_A]
+      axis: voltage_V
+      metrics: [count, mean, gradient]
+      quantiles: []
+      quantile_method: linear
+      mad_scale: raw
+      missing_policy: error
+      gap_policy: error
+      group_columns: [device]
+      replicate_columns: [replicate]
+      aggregation: rows
+      replicate_reducer: null
+      group_dispersion: null
+  - id: device_replicate_mean
+    operation: summary
+    stage: ordered
+    columns: [device, replicate, current_A]
+    parameters:
+      signals: [current_A]
+      axis: null
+      metrics: [mean]
+      quantiles: []
+      quantile_method: linear
+      mad_scale: raw
+      missing_policy: error
+      gap_policy: error
+      group_columns: [device]
+      replicate_columns: [replicate]
+      aggregation: replicate_then_group
+      replicate_reducer: mean
+      group_dispersion: sample_std
+figures:
+  - id: grouped_sweep_trace
+    operation: trace_overlay
+    stage: ordered
+    columns: [device, replicate, voltage_V, current_A]
+    analyses: []
+    parameters:
+      source_stages: [ordered]
+      x_column: voltage_V
+      y_columns: [current_A]
+      group_columns: [device]
+      replicate_columns: [replicate]
+      width_inches: 5.0
+      height_inches: 3.0
+      dpi: 100
+      formats: [png]
+      title: Grouped linear sweeps
+      x_label: null
+      y_label: null
+      x_limits: null
+      y_limits: null
+      style: labrecipe
+      analysis_id: null
+      table_id: null
+outputs:
+  directory: bundle
+  stage_selection: [raw, ordered]
+  data_formats: [csv]
+  figure_formats: [png]
+  default_numeric_tolerance:
+    rtol: 1.0e-12
+    atol: 0.0
+  numeric_tolerances: {}
+random_seed: 20260714

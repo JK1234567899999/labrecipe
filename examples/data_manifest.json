@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "license": "CC0-1.0",
+  "datasets": [
+    {
+      "id": "clean_time_series",
+      "path": "clean_time_series/data.csv",
+      "format": "csv",
+      "sha256": "d3bce22e644051140b715a0926ba63f65205ca2c65dd58e041bac94e3b8392c4",
+      "byte_size": 36,
+      "license": "CC0-1.0",
+      "provenance": "Synthetic UTF-8 CSV authored for LabRecipe with time_s=0..4 and signal_V=2*time_s+1.",
+      "scientific_intent": "Exact linear time-series mean, trapezoidal area, and gradient control."
+    },
+    {
+      "id": "dirty_time_series",
+      "path": "dirty_time_series/data.csv",
+      "format": "csv",
+      "sha256": "c0cef8530668ab7716c43936bf275f67362ea30e5186daa569d82b1db31474a9",
+      "byte_size": 128,
+      "license": "CC0-1.0",
+      "provenance": "Synthetic UTF-8 CSV authored for LabRecipe with two explicit replicates and deliberate order, duplicate, blank, positive-infinity, and gap facts.",
+      "scientific_intent": "Review explicit dirty-data diagnostics, stable sorting, duplicate exclusion, bounded interpolation, masks, and source-row lineage."
+    },
+    {
+      "id": "grouped_sweep",
+      "path": "grouped_sweep/data.tsv",
+      "format": "tsv",
+      "sha256": "6781f384cfa86c38debe1afaeb04addc4e61a6122c0b5242113c3abcda7e1667",
+      "byte_size": 165,
+      "license": "CC0-1.0",
+      "provenance": "Synthetic UTF-8 TSV authored for LabRecipe with interleaved rows for two devices, two replicates, and slopes 1, 2, 3, and 4 A/V.",
+      "scientific_intent": "Prove group/replicate isolation, local gradients, and replicate-first effective sample counts."
+    },
+    {
+      "id": "xlsx_named_range",
+      "path": "xlsx_named_range/data.xlsx",
+      "format": "xlsx",
+      "sha256": "30a36c34701b017545a1ee7b445249ac7456e0b6b47ba7a900b4c3aefb19f5f7",
+      "byte_size": 5647,
+      "license": "CC0-1.0",
+      "provenance": "Synthetic non-macro OOXML workbook generated with openpyxl 3.1.5; visible SweepData A1:D13 semantically matches grouped_sweep and visible Notes is not selected.",
+      "scientific_intent": "Prove one explicit named sheet and closed range preserve the grouped-sweep scientific contract."
+    }
+  ]
+}
