@@ -34,8 +34,8 @@ created: 2026-07-14
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
 | 05-01-01 | 01 | 1 | OSS-02 | fixture/contract | `.venv/bin/python -m pytest tests/test_example_inventory.py -q` | ✅ | ✅ passed |
 | 05-01-02 | 01 | 1 | OSS-02 | integration | `.venv/bin/python -m pytest tests/test_examples.py -q` | ✅ | ✅ passed |
-| 05-02-01 | 02 | 2 | OSS-03 | docs/executable | `.venv/bin/python -m pytest tests/test_docs.py -q && .venv/bin/python -m sphinx -W --keep-going -b html docs docs/_build/html` | ❌ W0 | ⬜ pending |
-| 05-02-02 | 02 | 2 | OSS-04 | repository metadata | `.venv/bin/python -m pytest tests/test_community_files.py -q` | ❌ W0 | ⬜ pending |
+| 05-02-01 | 02 | 2 | OSS-03 | docs/executable | `.venv/bin/python -m pytest tests/test_docs.py -q && .venv/bin/python -m sphinx -W --keep-going -b html docs docs/_build/html` | ✅ | ✅ passed |
+| 05-02-02 | 02 | 2 | OSS-04 | repository metadata | `.venv/bin/python -m pytest tests/test_community_files.py -q` | ✅ | ✅ passed |
 | 05-03-01 | 03 | 3 | OSS-01 | distribution/workflow | `.venv/bin/python -m pytest tests/test_distribution.py tests/test_workflows.py -q && .venv/bin/python -m build` | ❌ W0 | ⬜ pending |
 | 05-03-02 | 03 | 3 | OSS-04 | release/security | `.venv/bin/python -m pytest tests/test_workflows.py -q -k 'release or oidc or permissions or pin'` | ❌ W0 | ⬜ pending |
 
@@ -43,7 +43,7 @@ created: 2026-07-14
 
 - [x] Four example directories with source, recipe, expected invariants, and provenance/license records.
 - [ ] `tests/test_example_inventory.py`, `tests/test_examples.py`, `tests/test_docs.py`, `tests/test_community_files.py`, `tests/test_distribution.py`, and `tests/test_workflows.py`.
-- [ ] Sphinx/MyST, Twine, and workflow-validation dependencies declared and installed in the development environment.
+- [x] Sphinx/MyST, Twine, and workflow-validation dependencies declared and installed in the development environment.
 - [ ] GitHub Actions CI/release files and clean-wheel smoke helper.
 
 ## Manual-Only Verifications

@@ -70,8 +70,8 @@
 
 - [ ] **OSS-01**: 사용자는 Python 3.12–3.14 환경에서 PyPI wheel로 LabRecipe core를 설치할 수 있고, macOS·Linux·Windows CI에서 core 및 `excel` extra가 검증된다.
 - [x] **OSS-02**: 저장소는 clean/dirty time-series, grouped sweep와 `.xlsx` example data 및 recipe를 제공하고 모든 tutorial recipe와 expected diagnostic invariant를 CI에서 실행한다.
-- [ ] **OSS-03**: 문서는 quickstart, recipe schema, CLI/API reference, method assumptions·caveats·citations, troubleshooting과 reproducibility contract를 포함한다.
-- [ ] **OSS-04**: 저장소는 Apache-2.0 license, CONTRIBUTING, development guide, Code of Conduct, SECURITY policy, citation metadata와 신뢰 가능한 PyPI release workflow를 제공한다.
+- [x] **OSS-03**: 문서는 quickstart, recipe schema, CLI/API reference, method assumptions·caveats·citations, troubleshooting과 reproducibility contract를 포함한다.
+- [x] **OSS-04**: 저장소는 Apache-2.0 license, CONTRIBUTING, development guide, Code of Conduct, SECURITY policy, citation metadata와 신뢰 가능한 PyPI release workflow를 제공한다.
 
 ## v2 Requirements
 
@@ -151,8 +151,8 @@ Every v1 requirement is owned by exactly one roadmap phase.
 | API-03 | Phase 4 | Complete |
 | OSS-01 | Phase 5 | Pending |
 | OSS-02 | Phase 5 | Complete |
-| OSS-03 | Phase 5 | Pending |
-| OSS-04 | Phase 5 | Pending |
+| OSS-03 | Phase 5 | Complete |
+| OSS-04 | Phase 5 | Complete |
 
 **Coverage:**
 - v1 requirements: 41 total

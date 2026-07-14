@@ -79,7 +79,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. Clean/dirty time-series, grouped-sweep, and `.xlsx` examples execute in CI and preserve their expected scientific outputs and diagnostic invariants.
   3. A new user can complete the quickstart and find usable recipe-schema, CLI/API, method-assumption, troubleshooting, and reproducibility documentation.
   4. The public repository includes Apache-2.0 licensing, contribution and development guidance, a Code of Conduct, security and citation metadata, and a trustworthy PyPI release workflow.
-**Plans**: 3 plans (1 complete)
+**Plans**: 3 plans (2 complete)
 
 ## Progress
 
@@ -92,4 +92,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 2. Scientific Transform Engine and Lineage | 4/4 | Complete    | 2026-07-14 |
 | 3. Analysis and Evidence-Bearing Visualization | 3/3 | Complete    | 2026-07-14 |
 | 4. Deterministic Evidence Bundle and User Surfaces | 4/4 | Complete    | 2026-07-14 |
-| 5. Real-Data Validation and Release Hardening | 1/3 | In Progress | - |
+| 5. Real-Data Validation and Release Hardening | 2/3 | In Progress | - |
