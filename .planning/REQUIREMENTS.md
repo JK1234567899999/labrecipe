@@ -47,9 +47,9 @@
 
 ### Visualization
 
-- [ ] **VIZ-01**: 사용자는 figure의 source stage, columns, grouping, size, DPI, format, labels, limits와 style을 recipe에 선언하여 PNG와 선택적 SVG/PDF를 생성할 수 있다.
-- [ ] **VIZ-02**: 사용자는 raw와 processed trace를 공통 축에서 비교하고 missing, imputed, excluded, edge-affected point와 acquisition gap을 식별할 수 있다.
-- [ ] **VIZ-03**: 모든 figure는 axis units, sample/exclusion context, relevant diagnostic code와 재생성에 필요한 plot specification 또는 source data reference를 기록한다.
+- [x] **VIZ-01**: 사용자는 figure의 source stage, columns, grouping, size, DPI, format, labels, limits와 style을 recipe에 선언하여 PNG와 선택적 SVG/PDF를 생성할 수 있다.
+- [x] **VIZ-02**: 사용자는 raw와 processed trace를 공통 축에서 비교하고 missing, imputed, excluded, edge-affected point와 acquisition gap을 식별할 수 있다.
+- [x] **VIZ-03**: 모든 figure는 axis units, sample/exclusion context, relevant diagnostic code와 재생성에 필요한 plot specification 또는 source data reference를 기록한다.
 
 ### Evidence Bundle and Reproducibility
 
@@ -137,9 +137,9 @@ Every v1 requirement is owned by exactly one roadmap phase.
 | ANL-02 | Phase 3 | Complete |
 | ANL-03 | Phase 3 | Complete |
 | ANL-04 | Phase 3 | Complete |
-| VIZ-01 | Phase 3 | Pending |
-| VIZ-02 | Phase 3 | Pending |
-| VIZ-03 | Phase 3 | Pending |
+| VIZ-01 | Phase 3 | Complete |
+| VIZ-02 | Phase 3 | Complete |
+| VIZ-03 | Phase 3 | Complete |
 | EVD-01 | Phase 4 | Pending |
 | EVD-02 | Phase 4 | Pending |
 | EVD-03 | Phase 4 | Pending |

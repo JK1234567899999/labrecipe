@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 03-02-PLAN.md
-last_updated: "2026-07-14T10:15:31.000Z"
+stopped_at: Completed 03-03-PLAN.md
+last_updated: "2026-07-14T10:25:52.000Z"
 last_activity: 2026-07-14
 progress:
   total_phases: 5
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 18
-  completed_plans: 10
-  percent: 56
+  completed_plans: 11
+  percent: 61
 ---
 
 # Project State
@@ -21,24 +21,24 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-14)
 
 **Core value:** 같은 원자료와 분석 레시피를 사용하면 누구나 동일한 전처리, 수치 결과, 그림과 provenance를 재생성할 수 있어야 한다.
-**Current focus:** Phase 3 — Analysis and Evidence-Bearing Visualization
+**Current focus:** Phase 4 — Deterministic Evidence Bundle and User Surfaces
 
 ## Current Position
 
-Phase: 03 of 5 (analysis and evidence bearing visualization)
-Plan: 3 of 3
-Status: Plan 03-02 complete — ready to execute 03-03
+Phase: 04 of 5 (deterministic evidence bundle and user surfaces)
+Plan: 1 of 4
+Status: Phase 3 complete — ready to execute 04-01
 Last activity: 2026-07-14
 
-Progress: [██████░░░░] 56%
+Progress: [██████░░░░] 61%
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 10
+- Total plans completed: 11
 - Average duration: 11 min
-- Total execution time: 114 min
+- Total execution time: 124 min
 
 **By Phase:**
 
@@ -46,17 +46,18 @@ Progress: [██████░░░░] 56%
 |-------|-------|-------|----------|
 | Phase 1 | 4 | 21 min | 5 min |
 | Phase 2 | 4 | 64 min | 16 min |
-| Phase 3 | 2 | 29 min | 15 min |
+| Phase 3 | 3 | 39 min | 13 min |
 
 **Recent Trend:**
 
-- Last 5 plans: 02-02 (14 min), 02-03 (26 min), 02-04 (14 min), 03-01 (15 min), 03-02 (14 min)
-- Trend: Phase 3 numerical analyses are complete and visualization is next
+- Last 5 plans: 02-03 (26 min), 02-04 (14 min), 03-01 (15 min), 03-02 (14 min), 03-03 (10 min)
+- Trend: Phase 3 is complete with the full in-memory scientific vertical slice
 
 *Updated after each plan completion*
 | Phase 02 P04 | 14 min | 2 tasks | 10 files |
 | Phase 03 P01 | 15 min | 2 tasks | 10 files |
 | Phase 03 P02 | 14 min | 2 tasks | 5 files |
+| Phase 03 P03 | 10 min | 3 tasks | 13 files |
 
 ## Accumulated Context
 
@@ -82,6 +83,8 @@ Recent roadmap decisions affecting current work:
 - [Phase 03]: Summarize inside each replicate before equal-weight group reduction. — Effective n reflects experimental units rather than pooled rows.
 - [Phase 03]: Execute only explicitly declared EDA variable pairs and retain exact pairwise sample identities. — This prevents hidden search and denominator drift.
 - [Phase 03]: Segment change-candidate scores at excluded rows and label every score candidate_not_conclusion. — Exploratory evidence remains auditable without overclaim.
+- [Phase 03]: Render only from named snapshots or exact analysis tables and retain semantic layers separately from bytes. — Scientific equivalence does not depend on cross-platform image identity.
+- [Phase 03]: Route transforms, analyses, and figures through one non-publishing analyze_source path. — Phase 4 can publish without duplicating scientific execution.
 
 ### Pending Todos
 
@@ -94,6 +97,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-14T10:15:31.000Z
-Stopped at: Completed 03-02-PLAN.md
+Last session: 2026-07-14T10:25:52.000Z
+Stopped at: Completed 03-03-PLAN.md
 Resume file: None
