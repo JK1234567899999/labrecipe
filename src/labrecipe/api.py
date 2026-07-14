@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pandas as pd
 
@@ -26,6 +27,9 @@ from .transforms.models import TransformRunResult
 from .transforms.runner import run_transforms
 
 type RecipeInput = RecipeDocument | bytes | str | Path
+
+if TYPE_CHECKING:
+    from .science import ScientificRunResult
 
 
 @dataclass(frozen=True, slots=True)
@@ -140,3 +144,19 @@ def transform_source(
         inspected.plan,
         selected_registry,
     )
+
+
+def analyze_source(
+    recipe_or_path: RecipeInput,
+    *,
+    recipe_directory: str | Path = ".",
+    registry: OperationRegistry | None = None,
+) -> ScientificRunResult:
+    """Execute transforms, analyses, and figures in memory through one planned path."""
+
+    from .science import execute_science
+
+    document = load_recipe(recipe_or_path, recipe_directory=recipe_directory)
+    selected_registry = registry if registry is not None else default_registry()
+    inspected = inspect_source(document, registry=selected_registry)
+    return execute_science(document, inspected, selected_registry)

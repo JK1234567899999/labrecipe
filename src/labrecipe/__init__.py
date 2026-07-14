@@ -1,7 +1,9 @@
 """Public package interface for LabRecipe."""
 
+from .analyses.models import AnalysisResult, AnalysisRunResult, AnalysisTable, MetricRecord
 from .api import (
     InspectionResult,
+    analyze_source,
     inspect_source,
     load_recipe,
     plan_recipe,
@@ -33,6 +35,7 @@ from .registry import (
     RegistryEntry,
     default_registry,
 )
+from .science import ScientificRunResult
 from .transforms.models import (
     FrameSnapshot,
     MethodEvidence,
@@ -41,25 +44,44 @@ from .transforms.models import (
     TransformRecord,
     TransformRunResult,
 )
+from .visualization.models import (
+    FigureRunResult,
+    FigureSpec,
+    PlotDataReference,
+    PlotEvidence,
+    RenderedAsset,
+    RenderedFigure,
+)
 
 __all__ = [
+    "AnalysisResult",
+    "AnalysisRunResult",
+    "AnalysisTable",
     "DataValidationError",
     "Diagnostic",
     "DiagnosticSeverity",
     "ExecutionPlan",
+    "FigureRunResult",
+    "FigureSpec",
     "FrameSnapshot",
     "InspectionResult",
     "LabRecipeError",
     "MethodEvidence",
+    "MetricRecord",
     "OperationCategory",
     "OperationRegistry",
     "PlannedOperation",
+    "PlotDataReference",
+    "PlotEvidence",
     "PointMask",
     "Recipe",
     "RecipeDocument",
     "RecipeSyntaxError",
     "RecipeValidationError",
     "RegistryEntry",
+    "RenderedAsset",
+    "RenderedFigure",
+    "ScientificRunResult",
     "SourceFormatError",
     "SourceNotFoundError",
     "StageStore",
@@ -67,6 +89,7 @@ __all__ = [
     "TransformRecord",
     "TransformRunResult",
     "UnknownOperationError",
+    "analyze_source",
     "canonical_json",
     "default_registry",
     "hash_bytes",
