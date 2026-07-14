@@ -16,7 +16,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: Scientific Transform Engine and Lineage** - Apply explicit preprocessing through immutable named stages with group-aware lineage (completed 2026-07-14)
 - [x] **Phase 3: Analysis and Evidence-Bearing Visualization** - Produce scientifically contextualized metrics, candidates, and publication-ready figures (completed 2026-07-14)
 - [x] **Phase 4: Deterministic Evidence Bundle and User Surfaces** - Publish complete traceable bundles through one engine shared by Python and CLI, including optional Excel input (completed 2026-07-14)
-- [ ] **Phase 5: Real-Data Validation and Release Hardening** - Prove supported-platform behavior and ship a documented, contributor-ready open-source release
+- [x] **Phase 5: Real-Data Validation and Release Hardening** - Prove supported-platform behavior and ship a documented, contributor-ready open-source release (completed 2026-07-14)
 
 ## Phase Details
 
@@ -92,4 +92,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 2. Scientific Transform Engine and Lineage | 4/4 | Complete    | 2026-07-14 |
 | 3. Analysis and Evidence-Bearing Visualization | 3/3 | Complete    | 2026-07-14 |
 | 4. Deterministic Evidence Bundle and User Surfaces | 4/4 | Complete    | 2026-07-14 |
-| 5. Real-Data Validation and Release Hardening | 3/3 | Verification Pending | - |
+| 5. Real-Data Validation and Release Hardening | 3/3 | Complete    | 2026-07-14 |
