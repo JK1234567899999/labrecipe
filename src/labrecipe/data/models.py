@@ -75,6 +75,20 @@ class ColumnMetadata:
     compatible_with: str | None = None
 
 
+@dataclass(frozen=True, slots=True)
+class SourceLocation:
+    logical_record: int
+    physical_start_line: int
+    physical_end_line: int
+
+    def as_record(self) -> dict[str, int]:
+        return {
+            "logical_record": self.logical_record,
+            "physical_start_line": self.physical_start_line,
+            "physical_end_line": self.physical_end_line,
+        }
+
+
 @dataclass(frozen=True, slots=True, init=False)
 class LoadedDataset:
     """Frozen container returning defensive dataframe copies to prevent source-stage mutation."""
@@ -82,7 +96,7 @@ class LoadedDataset:
     _frame: pd.DataFrame
     source_facts: SourceFacts
     parser_facts: ParserFacts
-    source_rows: tuple[int, ...]
+    source_locations: tuple[SourceLocation, ...]
     column_metadata: tuple[ColumnMetadata, ...]
 
     def __init__(
@@ -90,25 +104,36 @@ class LoadedDataset:
         frame: pd.DataFrame,
         source_facts: SourceFacts,
         parser_facts: ParserFacts,
-        source_rows: tuple[int, ...],
+        source_rows: tuple[int | SourceLocation, ...],
         column_metadata: tuple[ColumnMetadata, ...] = (),
     ) -> None:
         object.__setattr__(self, "_frame", frame.copy(deep=True))
         object.__setattr__(self, "source_facts", source_facts)
         object.__setattr__(self, "parser_facts", parser_facts)
-        object.__setattr__(self, "source_rows", tuple(source_rows))
+        locations = tuple(
+            row
+            if isinstance(row, SourceLocation)
+            else SourceLocation(index + 1, row, row)
+            for index, row in enumerate(source_rows)
+        )
+        object.__setattr__(self, "source_locations", locations)
         object.__setattr__(self, "column_metadata", tuple(column_metadata))
 
     @property
     def frame(self) -> pd.DataFrame:
         return self._frame.copy(deep=True)
 
+    @property
+    def source_rows(self) -> tuple[int, ...]:
+        """Compatibility view returning each record's physical start line."""
+
+        return tuple(location.physical_start_line for location in self.source_locations)
+
     def with_column_metadata(self, metadata: tuple[ColumnMetadata, ...]) -> LoadedDataset:
         return LoadedDataset(
             self._frame,
             self.source_facts,
             self.parser_facts,
-            self.source_rows,
+            self.source_locations,
             metadata,
         )
-

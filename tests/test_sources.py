@@ -125,3 +125,44 @@ def test_missing_directory_format_and_output_alias_fail_explicitly(tmp_path: Pat
         load_source(source("clean.csv"), FIXTURES / "clean.tsv")
     with pytest.raises(SourceFormatError, match="different"):
         load_source(source("clean.csv"), FIXTURES / "clean.csv", output_path=FIXTURES / "clean.csv")
+
+
+def test_blank_line_locations_report_actual_physical_lines() -> None:
+    loaded = load_source(
+        source("blank-lines.csv", parser=ParserConfig(na_values=("",))),
+        FIXTURES / "blank-lines.csv",
+    )
+
+    assert loaded.source_rows == (2, 4)
+    assert [location.as_record() for location in loaded.source_locations] == [
+        {"logical_record": 1, "physical_start_line": 2, "physical_end_line": 2},
+        {"logical_record": 2, "physical_start_line": 4, "physical_end_line": 4},
+    ]
+
+
+def test_multiline_record_locations_include_start_and_end_lines() -> None:
+    loaded = load_source(
+        source("multiline.csv", parser=ParserConfig(na_values=("",))),
+        FIXTURES / "multiline.csv",
+    )
+
+    assert loaded.frame.loc[0, "note"] == "first\ncontinued"
+    assert [location.as_record() for location in loaded.source_locations] == [
+        {"logical_record": 1, "physical_start_line": 2, "physical_end_line": 3},
+        {"logical_record": 2, "physical_start_line": 4, "physical_end_line": 4},
+    ]
+
+
+def test_scanner_parser_disagreement_fails_instead_of_guessing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    original = pd.read_csv
+
+    def missing_row(*args, **kwargs):
+        return original(*args, **kwargs).iloc[:-1]
+
+    monkeypatch.setattr(pd, "read_csv", missing_row)
+    with pytest.raises(SourceFormatError) as caught:
+        load_source(source("clean.csv"), FIXTURES / "clean.csv")
+
+    assert caught.value.diagnostics[0].code == "SOURCE_LOCATION_MISMATCH"

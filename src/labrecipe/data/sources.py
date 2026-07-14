@@ -13,7 +13,7 @@ from ..diagnostics import Diagnostic, DiagnosticSeverity
 from ..errors import SourceFormatError, SourceNotFoundError
 from ..hashing import hash_bytes
 from ..recipe.models import ParserConfig, SourceConfig
-from .models import LoadedDataset, ParserFacts, SourceFacts
+from .models import LoadedDataset, ParserFacts, SourceFacts, SourceLocation
 
 _DTYPES: dict[str, str] = {
     "string": "string",
@@ -40,11 +40,29 @@ def _delimiter(source: SourceConfig) -> str:
     return source.parser.delimiter or ("," if source.format == "csv" else "\t")
 
 
-def _check_duplicate_headers(content: bytes, parser: ParserConfig, delimiter: str) -> None:
+def _scan_records(
+    content: bytes, parser: ParserConfig, delimiter: str
+) -> tuple[list[str], tuple[SourceLocation, ...]]:
     try:
         text = content.decode(parser.encoding)
-        rows = csv.reader(io.StringIO(text), delimiter=delimiter, quoting=parser.quoting)
-        header = next(row for index, row in enumerate(rows) if index == parser.header)
+        rows = csv.reader(
+            io.StringIO(text, newline=""),
+            delimiter=delimiter,
+            quoting=parser.quoting,
+            quotechar='"',
+            doublequote=True,
+            escapechar=None,
+        )
+        records: list[tuple[list[str], int, int]] = []
+        previous_end = 0
+        for row in rows:
+            start = previous_end + 1
+            end = rows.line_num
+            previous_end = end
+            if not row or (len(row) == 1 and not row[0].strip()):
+                continue
+            records.append((row, start, end))
+        header, _, _ = records[parser.header]
     except (UnicodeError, csv.Error, StopIteration) as exc:
         raise SourceFormatError(
             diagnostics=[
@@ -56,6 +74,26 @@ def _check_duplicate_headers(content: bytes, parser: ParserConfig, delimiter: st
                 )
             ]
         ) from exc
+    except IndexError as exc:
+        raise SourceFormatError(
+            diagnostics=[
+                _finding(
+                    "SOURCE_HEADER_INVALID",
+                    "The declared header record does not exist.",
+                    location="source.parser.header",
+                    hint="Use a header index present in the non-blank parsed records.",
+                )
+            ]
+        ) from exc
+    data_records = records[parser.header + 1 :]
+    locations = tuple(
+        SourceLocation(index + 1, start, end)
+        for index, (_, start, end) in enumerate(data_records)
+    )
+    return header, locations
+
+
+def _check_duplicate_headers(header: list[str]) -> None:
     duplicates = sorted({name for name in header if header.count(name) > 1})
     if duplicates:
         diagnostic = Diagnostic(
@@ -100,6 +138,10 @@ def _read_options(parser: ParserConfig, delimiter: str) -> dict[str, Any]:
         "na_values": list(parser.na_values),
         "keep_default_na": parser.keep_default_na,
         "quoting": parser.quoting,
+        "quotechar": '"',
+        "doublequote": True,
+        "escapechar": None,
+        "skip_blank_lines": True,
         "engine": parser.engine,
         "dtype": {name: _DTYPES[dtype] for name, dtype in parser.dtypes.items()},
     }
@@ -192,7 +234,8 @@ def load_source(
                 )
             ]
         )
-    _check_duplicate_headers(content, source.parser, delimiter)
+    header, source_locations = _scan_records(content, source.parser, delimiter)
+    _check_duplicate_headers(header)
     try:
         frame = pd.read_csv(io.BytesIO(content), **_read_options(source.parser, delimiter))
     except (UnicodeError, ValueError, TypeError, pd.errors.ParserError) as exc:
@@ -216,11 +259,21 @@ def load_source(
         sha256=hash_bytes(content),
         byte_size=len(content),
     )
-    first_data_line = source.parser.header + 2
-    source_rows = tuple(range(first_data_line, first_data_line + len(frame)))
+    if len(source_locations) != len(frame):
+        diagnostic = Diagnostic(
+            code="SOURCE_LOCATION_MISMATCH",
+            severity=DiagnosticSeverity.ERROR,
+            stage="source",
+            message="CSV record scanner and dataframe parser produced different row counts.",
+            location="source",
+            count=abs(len(source_locations) - len(frame)),
+            details={"scanner_rows": len(source_locations), "parser_rows": len(frame)},
+            hint="Check quoting and blank-line settings; LabRecipe will not guess row locations.",
+        )
+        raise SourceFormatError(diagnostics=[diagnostic])
     return LoadedDataset(
         frame,
         source_facts,
         _parser_facts(source, delimiter),
-        source_rows,
+        source_locations,
     )
