@@ -1,0 +1,64 @@
+"""Typed LabRecipe exceptions with structured diagnostics."""
+
+from __future__ import annotations
+
+from collections.abc import Iterable
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .diagnostics import Diagnostic
+
+
+class LabRecipeError(Exception):
+    """Base exception for all user-facing LabRecipe failures."""
+
+    default_message = "LabRecipe could not complete the requested operation."
+
+    def __init__(
+        self,
+        message: str | None = None,
+        *,
+        diagnostics: Iterable[Diagnostic] = (),
+    ) -> None:
+        self.diagnostics = tuple(diagnostics)
+        rendered_message = message or self.default_message
+        if self.diagnostics and message is None:
+            rendered_message = self.diagnostics[0].message
+        super().__init__(rendered_message)
+
+
+class RecipeSyntaxError(LabRecipeError):
+    """Raised when submitted recipe bytes are not safe, valid YAML."""
+
+    default_message = "The submitted recipe is not valid YAML."
+
+
+class RecipeValidationError(LabRecipeError):
+    """Raised when a parsed recipe violates the recipe contract."""
+
+    default_message = "The submitted recipe does not match the recipe schema."
+
+
+class UnknownOperationError(RecipeValidationError):
+    """Raised when an operation name is absent or unavailable."""
+
+    default_message = "The recipe references an unknown or unavailable operation."
+
+
+class SourceNotFoundError(LabRecipeError):
+    """Raised when a declared input source cannot be read."""
+
+    default_message = "The declared source could not be found."
+
+
+class SourceFormatError(LabRecipeError):
+    """Raised when a source cannot be parsed as declared."""
+
+    default_message = "The declared source could not be parsed."
+
+
+class DataValidationError(LabRecipeError):
+    """Raised when source data violates a declared validation policy."""
+
+    default_message = "The source data failed validation."
+
