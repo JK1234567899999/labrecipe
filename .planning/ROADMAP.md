@@ -54,7 +54,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. User can request selected distributions, scatter relationships, and Pearson or Spearman correlations and review assumptions, sample counts, and multiplicity context.
   3. User can obtain robust outlier and conservative offline change-point scores that are explicitly labeled candidates and include parameters, scores, and sensitivity context rather than physical conclusions.
   4. User can generate configurable PNG and optional SVG/PDF figures that compare raw and processed data, identify missing/imputed/excluded/edge/gap context, show axis units, and retain a reproducible plot specification or source-data reference.
-**Plans**: 3 plans (1 complete)
+**Plans**: 3 plans (2 complete)
 
 ### Phase 4: Deterministic Evidence Bundle and User Surfaces
 **Goal**: Expose the proven engine through equivalent Python and CLI workflows and atomically publish a complete, deterministic, traceable evidence bundle.
@@ -90,6 +90,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 |-------|----------------|--------|-----------|
 | 1. Package, Recipe, and Input Contract | 4/4 | Complete    | 2026-07-14 |
 | 2. Scientific Transform Engine and Lineage | 4/4 | Complete    | 2026-07-14 |
-| 3. Analysis and Evidence-Bearing Visualization | 0/TBD | Not started | - |
+| 3. Analysis and Evidence-Bearing Visualization | 2/3 | In progress | - |
 | 4. Deterministic Evidence Bundle and User Surfaces | 0/TBD | Not started | - |
 | 5. Real-Data Validation and Release Hardening | 0/TBD | Not started | - |

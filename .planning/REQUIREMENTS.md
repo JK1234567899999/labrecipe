@@ -42,8 +42,8 @@
 
 - [x] **ANL-01**: 사용자는 지정 stage에 대해 signal 및 group/replicate별 count, range, mean/median, spread/MAD, quantile, extrema 위치, area와 gradient 등 dimensionally valid한 summary를 계산할 수 있다.
 - [x] **ANL-02**: 모든 metric과 통계 결과는 source stage, units, missing/exclusion policy, effective sample count와 experimental-unit aggregation을 기록한다.
-- [ ] **ANL-03**: 사용자는 명시적으로 선택한 variable에 대해 distribution, scatter와 Pearson 또는 Spearman correlation을 계산하고 assumptions, sample count와 multiplicity context를 확인할 수 있다.
-- [ ] **ANL-04**: 사용자는 robust outlier score와 하나의 보수적인 offline change-point score를 계산할 수 있으며, 결과는 물리적 결론이 아닌 parameter·score·sensitivity가 포함된 candidate로 표시된다.
+- [x] **ANL-03**: 사용자는 명시적으로 선택한 variable에 대해 distribution, scatter와 Pearson 또는 Spearman correlation을 계산하고 assumptions, sample count와 multiplicity context를 확인할 수 있다.
+- [x] **ANL-04**: 사용자는 robust outlier score와 하나의 보수적인 offline change-point score를 계산할 수 있으며, 결과는 물리적 결론이 아닌 parameter·score·sensitivity가 포함된 candidate로 표시된다.
 
 ### Visualization
 
@@ -135,8 +135,8 @@ Every v1 requirement is owned by exactly one roadmap phase.
 | TRN-08 | Phase 2 | Complete |
 | ANL-01 | Phase 3 | Complete |
 | ANL-02 | Phase 3 | Complete |
-| ANL-03 | Phase 3 | Pending |
-| ANL-04 | Phase 3 | Pending |
+| ANL-03 | Phase 3 | Complete |
+| ANL-04 | Phase 3 | Complete |
 | VIZ-01 | Phase 3 | Pending |
 | VIZ-02 | Phase 3 | Pending |
 | VIZ-03 | Phase 3 | Pending |
