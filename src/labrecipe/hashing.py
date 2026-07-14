@@ -30,7 +30,7 @@ def hash_file(path: str | Path, *, chunk_size: int = 1024 * 1024) -> str:
 
 def _to_json_value(value: Any) -> Any:
     if isinstance(value, BaseModel):
-        return _to_json_value(value.model_dump(mode="json", exclude_none=False))
+        return _to_json_value(value.model_dump(mode="python", exclude_none=False, warnings="error"))
     if is_dataclass(value) and not isinstance(value, type):
         return _to_json_value(asdict(value))
     if isinstance(value, Path):
@@ -65,4 +65,3 @@ def hash_canonical_json(value: Any) -> str:
     """Hash the UTF-8 representation of :func:`canonical_json`."""
 
     return hash_bytes(canonical_json(value).encode("utf-8"))
-
