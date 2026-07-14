@@ -1,6 +1,7 @@
 """Public package interface for LabRecipe."""
 
 from .analyses.models import AnalysisResult, AnalysisRunResult, AnalysisTable, MetricRecord
+from .analyses.runner import AnalysisError
 from .api import (
     InspectionResult,
     analyze_source,
@@ -23,9 +24,13 @@ from .errors import (
     LabRecipeError,
     OutputExistsError,
     PublishError,
+    RecipeError,
     RecipeSyntaxError,
     RecipeValidationError,
+    RegistryError,
+    RenderError,
     SerializationError,
+    SourceError,
     SourceFormatError,
     SourceNotFoundError,
     TransformError,
@@ -73,9 +78,11 @@ from .visualization.models import (
     RenderedAsset,
     RenderedFigure,
 )
+from .visualization.renderer import FigureError
 
 __all__ = [
     "AnalysisDescriptor",
+    "AnalysisError",
     "AnalysisResult",
     "AnalysisRunResult",
     "AnalysisTable",
@@ -92,6 +99,7 @@ __all__ = [
     "ExecutionMode",
     "ExecutionPlan",
     "FigureDescriptor",
+    "FigureError",
     "FigureRunResult",
     "FigureSpec",
     "FrameSnapshot",
@@ -114,15 +122,19 @@ __all__ = [
     "PublishError",
     "Recipe",
     "RecipeDocument",
+    "RecipeError",
     "RecipeSyntaxError",
     "RecipeValidationError",
     "RegistryEntry",
+    "RegistryError",
+    "RenderError",
     "RenderedAsset",
     "RenderedFigure",
     "RunRandomness",
     "RunResult",
     "ScientificRunResult",
     "SerializationError",
+    "SourceError",
     "SourceFormatError",
     "SourceNotFoundError",
     "StageReference",

@@ -16,7 +16,7 @@ from pydantic import ValidationError
 
 from ..analyses.models import AnalysisResult, AnalysisRunResult
 from ..diagnostics import Diagnostic, DiagnosticSeverity, JsonValue
-from ..errors import LabRecipeError
+from ..errors import RenderError
 from ..hashing import hash_bytes
 from ..recipe.canonical import RecipeDocument
 from ..recipe.models import Recipe
@@ -45,7 +45,7 @@ _MARKERS = {
 }
 
 
-class FigureError(LabRecipeError):
+class FigureError(RenderError):
     default_message = "A figure failed before complete in-memory assets were produced."
 
 

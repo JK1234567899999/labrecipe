@@ -27,13 +27,17 @@ class LabRecipeError(Exception):
         super().__init__(rendered_message)
 
 
-class RecipeSyntaxError(LabRecipeError):
+class RecipeError(LabRecipeError):
+    """Base failure for recipe syntax, validation, and registry resolution."""
+
+
+class RecipeSyntaxError(RecipeError):
     """Raised when submitted recipe bytes are not safe, valid YAML."""
 
     default_message = "The submitted recipe is not valid YAML."
 
 
-class RecipeValidationError(LabRecipeError):
+class RecipeValidationError(RecipeError):
     """Raised when a parsed recipe violates the recipe contract."""
 
     default_message = "The submitted recipe does not match the recipe schema."
@@ -45,13 +49,23 @@ class UnknownOperationError(RecipeValidationError):
     default_message = "The recipe references an unknown or unavailable operation."
 
 
-class SourceNotFoundError(LabRecipeError):
+class RegistryError(RecipeError):
+    """Raised when an operation registry contract is invalid."""
+
+    default_message = "The operation registry is invalid."
+
+
+class SourceError(LabRecipeError):
+    """Base failure for source access and parsing."""
+
+
+class SourceNotFoundError(SourceError):
     """Raised when a declared input source cannot be read."""
 
     default_message = "The declared source could not be found."
 
 
-class SourceFormatError(LabRecipeError):
+class SourceFormatError(SourceError):
     """Raised when a source cannot be parsed as declared."""
 
     default_message = "The declared source could not be parsed."
@@ -89,6 +103,12 @@ class SerializationError(LabRecipeError):
     """Raised when a logical artifact cannot satisfy its deterministic contract."""
 
     default_message = "A logical artifact could not be serialized or compared safely."
+
+
+class RenderError(LabRecipeError):
+    """Base failure for deterministic in-memory rendering."""
+
+    default_message = "A figure failed before complete in-memory assets were produced."
 
 
 class ArtifactError(LabRecipeError):
