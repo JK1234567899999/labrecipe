@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import hashlib
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -16,6 +19,7 @@ from labrecipe import (
 )
 
 FIXTURES = Path(__file__).parent / "fixtures"
+ROOT = Path(__file__).parents[1]
 
 
 def test_clean_fixture_exposes_recipe_raw_parser_and_inspection_evidence() -> None:
@@ -95,3 +99,53 @@ def test_phase_one_public_names_are_exported() -> None:
     ):
         assert name in labrecipe.__all__
         assert getattr(labrecipe, name) is not None
+
+
+def test_wheel_installs_and_exports_the_same_public_api(tmp_path: Path) -> None:
+    wheelhouse = tmp_path / "wheelhouse"
+    target = tmp_path / "installed"
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "build",
+            "--wheel",
+            "--no-isolation",
+            "--outdir",
+            str(wheelhouse),
+        ],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    wheel = next(wheelhouse.glob("labrecipe-*.whl"))
+    subprocess.run(
+        [sys.executable, "-m", "pip", "install", "--no-deps", "--target", str(target), str(wheel)],
+        cwd=tmp_path,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    environment = os.environ.copy()
+    environment["PYTHONPATH"] = str(target)
+    smoke = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            (
+                "import labrecipe; "
+                "assert all(hasattr(labrecipe, name) for name in "
+                "('load_recipe','validate_recipe','plan_recipe','inspect_source')); "
+                "print(labrecipe.__version__); print(labrecipe.__file__)"
+            ),
+        ],
+        cwd=tmp_path,
+        env=environment,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    lines = smoke.stdout.strip().splitlines()
+    assert lines[0] == labrecipe.__version__
+    assert str(target) in lines[1]
