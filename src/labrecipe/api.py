@@ -109,8 +109,8 @@ def inspect_source(
     inspection = inspect_dataset(validated, document.resolved.validation)
     return InspectionResult(
         submitted_recipe_hash=document.submitted_hash,
-        resolved_recipe_hash=document.resolved_hash,
-        canonical_recipe=document.canonical_json,
+        resolved_recipe_hash=compiled.resolved_hash,
+        canonical_recipe=compiled.canonical_json,
         plan=compiled,
         source_facts=validated.source_facts,
         parser_facts=validated.parser_facts,

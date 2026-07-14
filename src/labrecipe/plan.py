@@ -8,7 +8,8 @@ from types import MappingProxyType
 
 from .diagnostics import Diagnostic, DiagnosticSeverity
 from .errors import RecipeValidationError, UnknownOperationError
-from .recipe.canonical import RecipeDocument
+from .hashing import canonical_json, hash_bytes
+from .recipe.canonical import ProviderFact, RecipeDocument, ResolvedEvidence, resolve_evidence
 from .recipe.models import JsonValue, Recipe
 from .registry import OperationCategory, OperationRegistry, RegistryEntry, default_registry
 
@@ -22,6 +23,8 @@ class PlannedOperation:
     name: str
     provider: str
     provider_version: str
+    provider_api: str | None
+    optional_extra: str | None
     source_stage: str
     output_stage: str | None
     parameters: Mapping[str, JsonValue]
@@ -34,6 +37,15 @@ class ExecutionPlan:
     recipe_hash: str | None
     stages: tuple[str, ...]
     operations: tuple[PlannedOperation, ...]
+    resolved: ResolvedEvidence
+
+    @property
+    def resolved_hash(self) -> str:
+        return self.resolved.resolved_hash
+
+    @property
+    def canonical_json(self) -> str:
+        return self.resolved.canonical_json
 
 
 def _diagnostic(
@@ -148,6 +160,8 @@ def _planned(
         name=name,
         provider=entry.provider,
         provider_version=entry.version,
+        provider_api=entry.provider_import,
+        optional_extra=entry.required_extra,
         source_stage=source_stage,
         output_stage=output_stage,
         parameters=MappingProxyType(dict(parameters)),
@@ -166,7 +180,8 @@ def plan_recipe(
         recipe_hash = recipe_or_document.resolved_hash
     else:
         recipe = recipe_or_document
-        recipe_hash = None
+        serialized_recipe = canonical_json(recipe)
+        recipe_hash = hash_bytes(serialized_recipe.encode("utf-8"))
     registry = registry if registry is not None else default_registry()
 
     stages = ["raw"]
@@ -262,5 +277,22 @@ def plan_recipe(
             )
         )
 
-    return ExecutionPlan(recipe_hash=recipe_hash, stages=tuple(stages), operations=tuple(planned))
-
+    operations = tuple(planned)
+    providers = tuple(
+        ProviderFact(
+            operation_id=operation.id,
+            category=operation.category.value,
+            name=operation.name,
+            provider=operation.provider,
+            version=operation.provider_version,
+            api=operation.provider_api,
+            optional_extra=operation.optional_extra,
+        )
+        for operation in operations
+    )
+    return ExecutionPlan(
+        recipe_hash=recipe_hash,
+        stages=tuple(stages),
+        operations=operations,
+        resolved=resolve_evidence(recipe, providers),
+    )

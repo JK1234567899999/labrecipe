@@ -104,6 +104,14 @@ class SourceConfig(FrozenModel):
     format: Literal["csv", "tsv"]
     parser: ParserConfig = Field(default_factory=ParserConfig)
 
+    @model_validator(mode="after")
+    def resolve_format_parser_defaults(self) -> SourceConfig:
+        if self.parser.delimiter is None:
+            delimiter = "," if self.format == "csv" else "\t"
+            resolved = self.parser.model_copy(update={"delimiter": delimiter})
+            object.__setattr__(self, "parser", resolved)
+        return self
+
     @field_validator("path")
     @classmethod
     def normalize_relative_path(cls, value: str) -> str:

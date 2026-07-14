@@ -3,6 +3,7 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
+from labrecipe.hashing import canonical_json
 from labrecipe.recipe.models import Recipe, recipe_json_schema
 
 
@@ -30,6 +31,7 @@ def test_recipe_is_frozen_strict_and_fully_defaulted() -> None:
     recipe = Recipe.model_validate(valid_mapping())
 
     assert recipe.source.parser.encoding == "utf-8"
+    assert recipe.source.parser.delimiter == ","
     assert recipe.source.parser.keep_default_na is False
     assert recipe.validation.minimum_observations == 2
     assert recipe.outputs.figure_formats == ("png",)
@@ -87,3 +89,23 @@ def test_recipe_schema_describes_version_and_forbids_unknown_fields() -> None:
 
     assert schema["properties"]["schema_version"]["const"] == 1
     assert schema["additionalProperties"] is False
+
+
+@pytest.mark.parametrize(("format", "delimiter"), [("csv", ","), ("tsv", "\t")])
+def test_omitted_and_explicit_format_delimiters_have_same_canonical_identity(
+    format: str, delimiter: str
+) -> None:
+    omitted = valid_mapping()
+    omitted["source"] = {"path": f"data/input.{format}", "format": format}
+    explicit = valid_mapping()
+    explicit["source"] = {
+        "path": f"data/input.{format}",
+        "format": format,
+        "parser": {"delimiter": delimiter},
+    }
+
+    omitted_recipe = Recipe.model_validate(omitted)
+    explicit_recipe = Recipe.model_validate(explicit)
+
+    assert omitted_recipe.source.parser.delimiter == delimiter
+    assert canonical_json(omitted_recipe) == canonical_json(explicit_recipe)

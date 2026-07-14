@@ -12,6 +12,60 @@ from .models import Recipe, recipe_json_schema
 
 
 @dataclass(frozen=True, slots=True)
+class ProviderFact:
+    operation_id: str
+    category: str
+    name: str
+    provider: str
+    version: str
+    api: str | None
+    optional_extra: str | None
+
+    def as_record(self) -> dict[str, str | None]:
+        return {
+            "operation_id": self.operation_id,
+            "category": self.category,
+            "name": self.name,
+            "provider": self.provider,
+            "version": self.version,
+            "api": self.api,
+            "optional_extra": self.optional_extra,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class ResolvedEvidence:
+    """Fully effective recipe plus ordered provider facts and their stable identity."""
+
+    recipe: Recipe
+    providers: tuple[ProviderFact, ...]
+    canonical_json: str
+    resolved_hash: str
+
+    def as_record(self) -> dict[str, Any]:
+        return {
+            "recipe": self.recipe.model_dump(mode="json", warnings="error"),
+            "providers": [provider.as_record() for provider in self.providers],
+        }
+
+
+def resolve_evidence(recipe: Recipe, providers: tuple[ProviderFact, ...]) -> ResolvedEvidence:
+    """Canonicalize all execution-effective static facts without machine or time facts."""
+
+    payload = {
+        "recipe": recipe,
+        "providers": [provider.as_record() for provider in providers],
+    }
+    serialized = canonical_json(payload)
+    return ResolvedEvidence(
+        recipe=recipe,
+        providers=providers,
+        canonical_json=serialized,
+        resolved_hash=hash_bytes(serialized.encode("utf-8")),
+    )
+
+
+@dataclass(frozen=True, slots=True)
 class RecipeDocument:
     """Submitted evidence plus an immutable, fully defaulted resolved recipe."""
 
@@ -50,4 +104,3 @@ def resolve_recipe(
         source_path=source_path,
         json_schema=schema,
     )
-

@@ -181,6 +181,34 @@ figures:
     assert result.stages == ("raw", "clean")
     assert [operation.id for operation in result.operations] == ["clean", "stats", "plot"]
     assert all(operation.provider == "labrecipe" for operation in result.operations)
+    assert result.resolved.providers[0].version == "0.1.0"
+    assert '"delimiter":","' in result.canonical_json
+
+
+def test_provider_version_changes_complete_resolved_identity() -> None:
+    document = load_recipe_bytes(
+        recipe_bytes(
+            """transforms:
+  - id: clean
+    operation: rolling
+    output_stage: clean
+"""
+        )
+    )
+    old = OperationRegistry(
+        [RegistryEntry(OperationCategory.TRANSFORM, "rolling", version="1.0")]
+    )
+    new = OperationRegistry(
+        [RegistryEntry(OperationCategory.TRANSFORM, "rolling", version="1.1")]
+    )
+
+    old_plan = plan_recipe(document, registry=old)
+    new_plan = plan_recipe(document, registry=new)
+
+    assert old_plan.recipe_hash == new_plan.recipe_hash
+    assert old_plan.resolved_hash != new_plan.resolved_hash
+    assert old_plan.resolved.providers[0].version == "1.0"
+    assert new_plan.resolved.providers[0].version == "1.1"
 
 
 def test_registry_rejects_category_name_collisions() -> None:

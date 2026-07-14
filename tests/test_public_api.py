@@ -34,9 +34,11 @@ def test_clean_fixture_exposes_recipe_raw_parser_and_inspection_evidence() -> No
     assert validated.resolved_hash == loaded.resolved_hash
     assert planned.recipe_hash == loaded.resolved_hash
     assert planned.operations == ()
-    assert result.resolved_recipe_hash == loaded.resolved_hash
+    assert result.resolved_recipe_hash == planned.resolved_hash
     assert result.submitted_recipe_hash == loaded.submitted_hash
-    assert result.canonical_recipe == loaded.canonical_json
+    assert result.canonical_recipe == planned.canonical_json
+    assert '"delimiter":","' in result.canonical_recipe
+    assert '"providers":[]' in result.canonical_recipe
     assert result.source_facts.sha256 == hashlib.sha256(source_bytes).hexdigest()
     assert result.source_facts.byte_size == len(source_bytes)
     assert result.parser_facts.delimiter == ","
