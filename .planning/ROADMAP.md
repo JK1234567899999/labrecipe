@@ -42,7 +42,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. User can explicitly handle missing/non-finite values, selection, cropping, sorting, duplicates, renaming, and compatible unit conversion while reviewing affected masks, counts, columns, and row deltas.
   3. User can run guarded rolling or Savitzky-Golay smoothing, detrending, and supported filters with explicit sampling, window, edge, phase, padding, and NaN policies; invalid preconditions produce diagnostics.
   4. User can run reference/range normalization and curated baseline methods and inspect denominators, baseline/residual or convergence evidence, effective parameters, provider versions, diagnostics, and lineage.
-**Plans**: TBD
+**Plans**: 4 plans
 
 ### Phase 3: Analysis and Evidence-Bearing Visualization
 **Goal**: Produce transparent scientific summaries, exploratory candidates, and figures whose assumptions and source evidence remain visible.
@@ -89,7 +89,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Package, Recipe, and Input Contract | 4/4 | Complete    | 2026-07-14 |
-| 2. Scientific Transform Engine and Lineage | 0/TBD | Not started | - |
+| 2. Scientific Transform Engine and Lineage | 1/4 | In Progress | - |
 | 3. Analysis and Evidence-Bearing Visualization | 0/TBD | Not started | - |
 | 4. Deterministic Evidence Bundle and User Surfaces | 0/TBD | Not started | - |
 | 5. Real-Data Validation and Release Hardening | 0/TBD | Not started | - |

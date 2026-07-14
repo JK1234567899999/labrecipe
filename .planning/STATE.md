@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: verifying
-stopped_at: Completed 01-04-PLAN.md
-last_updated: "2026-07-14T08:56:44.389Z"
+status: executing
+stopped_at: Completed 02-01-PLAN.md
+last_updated: "2026-07-14T09:10:01.870Z"
 last_activity: 2026-07-14
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 18
-  completed_plans: 4
-  percent: 22
+  completed_plans: 5
+  percent: 28
 ---
 
 # Project State
@@ -21,35 +21,36 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-14)
 
 **Core value:** 같은 원자료와 분석 레시피를 사용하면 누구나 동일한 전처리, 수치 결과, 그림과 provenance를 재생성할 수 있어야 한다.
-**Current focus:** Phase 1 — Package, Recipe, and Input Contract
+**Current focus:** Phase 2 — Scientific Transform Engine and Lineage
 
 ## Current Position
 
 Phase: 02 of 5 (scientific transform engine and lineage)
-Plan: Not started
-Status: Gap closure complete — ready for independent re-verification
-Last activity: 2026-07-14
+Plan: 1 of 4 in current phase
+Status: In progress — transform engine foundation complete
+Last activity: 2026-07-14 — Completed 02-01 immutable transform engine foundation
 
-Progress: [██░░░░░░░░] 22%
+Progress: [███░░░░░░░] 28%
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 4
-- Average duration: 5 min
-- Total execution time: 21 min
+- Total plans completed: 5
+- Average duration: 6 min
+- Total execution time: 31 min
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | Phase 1 | 4 | 21 min | 5 min |
+| Phase 2 | 1 | 10 min | 10 min |
 
 **Recent Trend:**
 
-- Last 5 plans: 01-01 (8 min), 01-02 (4 min), 01-03 (3 min), 01-04 (6 min)
-- Trend: Phase 1 gap closure complete
+- Last 5 plans: 01-02 (4 min), 01-03 (3 min), 01-04 (6 min), 02-01 (10 min)
+- Trend: Phase 2 foundation established
 
 *Updated after each plan completion*
 
@@ -66,6 +67,9 @@ Recent roadmap decisions affecting current work:
 - Hash the fully defaulted recipe together with ordered provider/version/API facts as complete resolved identity.
 - Treat logical record plus physical start/end lines as authoritative source locations and fail on scanner/parser disagreement.
 - Report datetime sampling intervals in seconds and numeric intervals in their declared unit, with bounded affected locations.
+- Publish transform stages through a persistent insertion-ordered store only after all group outcomes and runtime schema facts validate.
+- Use stable source logical-record IDs for masks, partitioning, filter/reorder evidence, and group-isolation enforcement.
+- Require executable transform descriptors to declare strict parameters, row semantics, schema effects, provider facts, and one callable.
 
 ### Pending Todos
 
@@ -78,6 +82,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-14T08:51:59.412Z
-Stopped at: Completed 01-04-PLAN.md
+Last session: 2026-07-14T09:10:01.868Z
+Stopped at: Completed 02-01-PLAN.md
 Resume file: None
