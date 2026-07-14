@@ -89,7 +89,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Package, Recipe, and Input Contract | 4/4 | Complete    | 2026-07-14 |
-| 2. Scientific Transform Engine and Lineage | 1/4 | In Progress | - |
+| 2. Scientific Transform Engine and Lineage | 3/4 | In Progress|  |
 | 3. Analysis and Evidence-Bearing Visualization | 0/TBD | Not started | - |
 | 4. Deterministic Evidence Bundle and User Surfaces | 0/TBD | Not started | - |
 | 5. Real-Data Validation and Release Hardening | 0/TBD | Not started | - |
