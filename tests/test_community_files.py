@@ -19,7 +19,7 @@ def _text(name: str) -> str:
 def test_license_metadata_classifiers_urls_and_citation_are_synchronized() -> None:
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
     assert project["name"] == "labrecipe"
-    assert project["version"] == "0.1.0"
+    assert project["version"] == "0.1.1"
     assert project["readme"] == {
         "file": "README.md",
         "content-type": "text/markdown",
@@ -114,6 +114,7 @@ def test_contributor_development_conduct_security_and_changelog_contracts() -> N
     changelog = _text("CHANGELOG.md")
     assert "Keep a Changelog" in changelog
     assert "## [Unreleased]" in changelog
+    assert "## [0.1.1] - 2026-07-15" in changelog
     assert "## [0.1.0] - 2026-07-14" in changelog
 
 

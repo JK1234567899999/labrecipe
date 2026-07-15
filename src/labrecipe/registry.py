@@ -31,7 +31,7 @@ class RegistryEntry:
     category: OperationCategory
     name: str
     provider: str = "labrecipe"
-    version: str = "0.1.0"
+    version: str = "0.1.1"
     api_version: str = "1"
     required_extra: str | None = None
     provider_import: str | None = None
@@ -164,7 +164,7 @@ class TransformDescriptor:
     row_semantics: RowSemantics | RowSemanticsResolver
     schema_effect: ColumnSchemaEffect
     provider: str = "labrecipe"
-    version: str = "0.1.0"
+    version: str = "0.1.1"
     api_version: str = "1"
     required_extra: str | None = None
     provider_import: str | None = None
@@ -230,7 +230,7 @@ class AnalysisDescriptor:
     callable: AnalysisCallable
     column_resolver: AnalysisColumnResolver
     provider: str = "labrecipe"
-    version: str = "0.1.0"
+    version: str = "0.1.1"
     api_version: str = "1"
     required_extra: str | None = None
     provider_import: str | None = None
@@ -294,7 +294,7 @@ class FigureDescriptor:
     required_table: str | None = None
     table_columns: tuple[str, ...] = ()
     provider: str = "matplotlib"
-    version: str = "0.1.0"
+    version: str = "0.1.1"
     api_version: str = "1"
     required_extra: str | None = None
     provider_import: str | None = "matplotlib"

@@ -158,7 +158,7 @@ from pathlib import Path
 import sys
 import labrecipe
 
-assert labrecipe.__version__ == "0.1.0"
+assert labrecipe.__version__ == "0.1.1"
 for name in (
     "validate_recipe", "inspect_source", "plan_recipe", "explain_recipe",
     "analyze_source", "run_recipe",

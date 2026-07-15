@@ -62,7 +62,7 @@ jobs:
       - run: uv run --frozen --no-sync python -m build --wheel --no-isolation --outdir wheelhouse
       - run: >-
           uv run --frozen --no-sync python scripts/smoke_built_wheel.py
-          --wheel wheelhouse/labrecipe-0.1.0-py3-none-any.whl
+          --wheel wheelhouse/labrecipe-0.1.1-py3-none-any.whl
           --mode ${{ matrix.mode }}
         env:
           MPLBACKEND: Agg

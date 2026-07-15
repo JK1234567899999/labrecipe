@@ -53,14 +53,14 @@ def test_distribution_metadata_and_inventories(
     built_distributions: tuple[Path, Path],
 ) -> None:
     wheel, sdist = built_distributions
-    assert wheel.name == "labrecipe-0.1.0-py3-none-any.whl"
-    assert sdist.name == "labrecipe-0.1.0.tar.gz"
+    assert wheel.name == "labrecipe-0.1.1-py3-none-any.whl"
+    assert sdist.name == "labrecipe-0.1.1.tar.gz"
     with zipfile.ZipFile(wheel) as archive:
         wheel_names = set(archive.namelist())
         metadata_name = next(name for name in wheel_names if name.endswith(".dist-info/METADATA"))
         metadata = archive.read(metadata_name).decode()
     assert "Name: labrecipe" in metadata
-    assert "Version: 0.1.0" in metadata
+    assert "Version: 0.1.1" in metadata
     assert "Requires-Python: >=3.12" in metadata
     assert "License-Expression: Apache-2.0" in metadata
     assert {
@@ -164,7 +164,7 @@ def test_built_wheel_import_cli_and_api_outside_checkout(
             "-c",
             (
                 "from pathlib import Path; import labrecipe, sys; "
-                "assert labrecipe.__version__ == '0.1.0'; "
+                "assert labrecipe.__version__ == '0.1.1'; "
                 "assert callable(labrecipe.run_recipe); "
                 "assert Path(sys.argv[1]).resolve() "
                 "not in Path(labrecipe.__file__).resolve().parents"

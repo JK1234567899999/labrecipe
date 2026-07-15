@@ -284,7 +284,7 @@ def _labrecipe_version() -> str:
     try:
         return metadata.version("labrecipe")
     except metadata.PackageNotFoundError:
-        return "0.1.0"
+        return "0.1.1"
 
 
 def derive_run_identity(

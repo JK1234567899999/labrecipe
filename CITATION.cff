@@ -4,7 +4,7 @@ title: LabRecipe
 type: software
 authors:
   - name: LabRecipe contributors
-version: 0.1.0
+version: 0.1.1
 repository-code: https://github.com/JK1234567899999/labrecipe
 url: https://github.com/JK1234567899999/labrecipe
 license: Apache-2.0
@@ -19,6 +19,6 @@ preferred-citation:
   title: LabRecipe
   authors:
     - name: LabRecipe contributors
-  version: 0.1.0
+  version: 0.1.1
   repository-code: https://github.com/JK1234567899999/labrecipe
   license: Apache-2.0

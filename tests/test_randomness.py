@@ -64,7 +64,7 @@ def test_stochastic_operation_requires_seed_resample_and_batch_facts() -> None:
         stochastic=True,
         algorithm="bootstrap-v1",
         provider="labrecipe",
-        provider_version="0.1.0",
+        provider_version="0.1.1",
         resample_count=1000,
         batch_count=20,
     )

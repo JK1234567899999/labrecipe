@@ -49,25 +49,25 @@ jobs:
       - run: uv run --frozen --no-sync python -m pytest tests/test_distribution.py -q
       - name: Smoke exact wheel in core and Excel environments
         run: |
-          uv run --frozen --no-sync python scripts/smoke_built_wheel.py --wheel dist/labrecipe-0.1.0-py3-none-any.whl --mode core
-          uv run --frozen --no-sync python scripts/smoke_built_wheel.py --wheel dist/labrecipe-0.1.0-py3-none-any.whl --mode excel
+          uv run --frozen --no-sync python scripts/smoke_built_wheel.py --wheel dist/labrecipe-0.1.1-py3-none-any.whl --mode core
+          uv run --frozen --no-sync python scripts/smoke_built_wheel.py --wheel dist/labrecipe-0.1.1-py3-none-any.whl --mode excel
       - name: Assert release inventory and create checksums
         run: |
           uv run --frozen --no-sync python - <<'PY'
           from pathlib import Path
 
           files = sorted(path.name for path in Path("dist").iterdir() if path.is_file())
-          assert files == ["labrecipe-0.1.0-py3-none-any.whl", "labrecipe-0.1.0.tar.gz"]
+          assert files == ["labrecipe-0.1.1-py3-none-any.whl", "labrecipe-0.1.1.tar.gz"]
           PY
           cd dist
-          sha256sum labrecipe-0.1.0-py3-none-any.whl labrecipe-0.1.0.tar.gz > SHA256SUMS
+          sha256sum labrecipe-0.1.1-py3-none-any.whl labrecipe-0.1.1.tar.gz > SHA256SUMS
           sha256sum -c SHA256SUMS
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: release-distributions
           path: |
-            dist/labrecipe-0.1.0-py3-none-any.whl
-            dist/labrecipe-0.1.0.tar.gz
+            dist/labrecipe-0.1.1-py3-none-any.whl
+            dist/labrecipe-0.1.1.tar.gz
             dist/SHA256SUMS
           if-no-files-found: error
 
@@ -90,7 +90,7 @@ jobs:
         run: sha256sum -c SHA256SUMS
       - name: Keep checksum metadata outside the package upload directory
         run: mv dist/SHA256SUMS SHA256SUMS
-      - uses: pypa/gh-action-pypi-publish@106e0b0b7c337fa67ed433972f777c6357f78598 # v1.13.0
+      - uses: pypa/gh-action-pypi-publish@ed0c53931b1dc9bd32cbe73a98c7f6766f8a527e # v1.13.0
         with:
           packages-dir: dist/
           attestations: true

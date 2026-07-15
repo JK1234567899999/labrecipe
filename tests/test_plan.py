@@ -179,7 +179,7 @@ figures:
     assert result.stages == ("raw", "clean")
     assert [operation.id for operation in result.operations] == ["clean", "stats", "plot"]
     assert all(operation.provider == "labrecipe" for operation in result.operations)
-    assert result.resolved.providers[0].version == "0.1.0"
+    assert result.resolved.providers[0].version == "0.1.1"
     assert '"delimiter":","' in result.canonical_json
 
 

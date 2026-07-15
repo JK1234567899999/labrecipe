@@ -73,7 +73,7 @@ def test_ci_uses_frozen_lock_without_installing_source_and_smokes_exact_wheel() 
     assert "uv sync --frozen --no-install-project" in compatibility_commands
     assert "python -m build --wheel --no-isolation --outdir wheelhouse" in (compatibility_commands)
     assert "scripts/smoke_built_wheel.py" in compatibility_commands
-    assert "--wheel wheelhouse/labrecipe-0.1.0-py3-none-any.whl" in (compatibility_commands)
+    assert "--wheel wheelhouse/labrecipe-0.1.1-py3-none-any.whl" in (compatibility_commands)
     assert "--mode ${{ matrix.mode }}" in compatibility_commands
     assert "pip install -e" not in CI_PATH.read_text()
     assert "PYTHONPATH=src" not in CI_PATH.read_text()
@@ -163,8 +163,8 @@ def test_release_hands_exact_hashed_artifacts_to_oidc_publish_without_rebuild() 
     assert uploaded["with"]["name"] == downloaded["with"]["name"]
     upload_paths = set(str(uploaded["with"]["path"]).splitlines())
     assert upload_paths == {
-        "dist/labrecipe-0.1.0-py3-none-any.whl",
-        "dist/labrecipe-0.1.0.tar.gz",
+        "dist/labrecipe-0.1.1-py3-none-any.whl",
+        "dist/labrecipe-0.1.1.tar.gz",
         "dist/SHA256SUMS",
     }
     assert "sha256sum -c SHA256SUMS" in _run_commands(publish)
