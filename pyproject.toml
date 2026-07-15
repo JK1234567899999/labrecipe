@@ -84,10 +84,10 @@ documentation = [
 required-version = "==0.11.28"
 
 [project.urls]
-Repository = "https://github.com/labrecipe/labrecipe"
+Repository = "https://github.com/JK1234567899999/labrecipe"
 Documentation = "https://labrecipe.readthedocs.io/"
-Issues = "https://github.com/labrecipe/labrecipe/issues"
-Changelog = "https://github.com/labrecipe/labrecipe/blob/main/CHANGELOG.md"
+Issues = "https://github.com/JK1234567899999/labrecipe/issues"
+Changelog = "https://github.com/JK1234567899999/labrecipe/blob/main/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/labrecipe"]

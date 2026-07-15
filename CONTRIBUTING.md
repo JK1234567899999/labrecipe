@@ -5,7 +5,7 @@ to follow [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 ## Before opening work
 
-1. Search existing [issues](https://github.com/labrecipe/labrecipe/issues).
+1. Search existing [issues](https://github.com/JK1234567899999/labrecipe/issues).
 2. Open or comment on an issue before a large change so scope and scientific intent are clear.
 3. Keep pull requests small, focused, and independently reviewable.
 4. Base work on the current default branch and do not mix unrelated formatting or generated

@@ -15,7 +15,7 @@ when a later stable line is released.
 Do not open a public issue, discussion, pull request, or social-media post for a suspected
 vulnerability. Submit a private GitHub Security Advisory directly to the maintainers:
 
-https://github.com/labrecipe/labrecipe/security/advisories/new
+https://github.com/JK1234567899999/labrecipe/security/advisories/new
 
 Include affected version, operating system and Python version, impact, minimal reproduction,
 relevant source/recipe facts with sensitive data removed, and any proposed mitigation. Never

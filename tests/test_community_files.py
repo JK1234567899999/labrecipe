@@ -97,13 +97,13 @@ def test_contributor_development_conduct_security_and_changelog_contracts() -> N
     assert "Contributor Covenant" in conduct
     assert "version 2.1" in conduct
     assert "## Enforcement Guidelines" in conduct
-    assert "https://github.com/labrecipe/labrecipe/security/advisories/new" in conduct
+    assert "https://github.com/JK1234567899999/labrecipe/security/advisories/new" in conduct
 
     security = _text("SECURITY.md")
     for required in (
         "0.1.x",
         "Do not open a public issue",
-        "https://github.com/labrecipe/labrecipe/security/advisories/new",
+        "https://github.com/JK1234567899999/labrecipe/security/advisories/new",
         "seven calendar days",
         "coordinate disclosure",
         "dependency or supply-chain",

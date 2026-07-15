@@ -24,5 +24,5 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Four executable representative example controls and warnings-as-errors documentation.
 - Apache-2.0 licensing, contributor guidance, security policy, and citation metadata.
 
-[Unreleased]: https://github.com/labrecipe/labrecipe/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/labrecipe/labrecipe/releases/tag/v0.1.0
+[Unreleased]: https://github.com/JK1234567899999/labrecipe/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/JK1234567899999/labrecipe/releases/tag/v0.1.0

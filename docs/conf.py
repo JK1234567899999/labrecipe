@@ -27,6 +27,6 @@ nitpicky = True
 html_theme = "pydata_sphinx_theme"
 html_title = "LabRecipe 0.1"
 html_theme_options = {
-    "github_url": "https://github.com/labrecipe/labrecipe",
+    "github_url": "https://github.com/JK1234567899999/labrecipe",
     "show_toc_level": 2,
 }

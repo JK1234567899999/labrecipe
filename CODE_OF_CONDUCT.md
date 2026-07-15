@@ -52,7 +52,7 @@ account, or acting as an appointed representative at an online or offline event.
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be reported privately
 to the repository maintainers at
-https://github.com/labrecipe/labrecipe/security/advisories/new. Mark the report as a Code of
+https://github.com/JK1234567899999/labrecipe/security/advisories/new. Mark the report as a Code of
 Conduct matter. All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the reporter of any
