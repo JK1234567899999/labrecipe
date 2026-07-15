@@ -4,8 +4,8 @@ milestone: v1.0
 milestone_name: Initial Release
 status: complete
 stopped_at: Milestone v1.0 Initial Release complete
-last_updated: "2026-07-14T12:37:00.891Z"
-last_activity: 2026-07-14
+last_updated: "2026-07-15T07:16:00Z"
+last_activity: 2026-07-15
 progress:
   total_phases: 5
   completed_phases: 5
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-14)
 
 **Core value:** 같은 원자료와 분석 레시피를 사용하면 누구나 동일한 전처리, 수치 결과, 그림과 provenance를 재생성할 수 있어야 한다.
-**Current focus:** v1.0 is complete; collect user feedback and prepare owner-controlled publication
+**Current focus:** v1.0.1 is publicly released; collect real user feedback and external contributions
 
 ## Current Position
 
 Milestone: v1.0 Initial Release
 Phase: 5 of 5 complete
 Status: Complete — verified local release candidate
-Last activity: 2026-07-14
+Last activity: 2026-07-15
 
 Progress: [██████████] 100%
 
@@ -117,11 +117,19 @@ None yet.
 
 ### Blockers/Concerns
 
-- No local plan blocker remains. The committed 18-way GitHub matrix and first protected PyPI
-  publication still require repository-owner infrastructure and the `RELEASING.md` checklist.
+- No release blocker remains. `labrecipe==0.1.1` is public on PyPI and the protected GitHub
+  release contains the exact CI-built wheel, sdist, and SHA-256 inventory.
+- The protected `v0.1.1` tag is SSH-signed, but GitHub reports `no_user` for its historical
+  tagger email. Repository-local email is now the account noreply address for future signatures.
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Status | Directory |
+|---|-------------|------|--------|--------|-----------|
+| 260715-kgp | 개인 GitHub 저장소 생성, canonical URL 수정, main push, CI 및 릴리스 보호 준비 | 2026-07-15 | 426ca4c | Verified | [260715-kgp-github-canonical-url-main-push-ci](./quick/260715-kgp-github-canonical-url-main-push-ci/) |
 
 ## Session Continuity
 
-Last session: 2026-07-14T12:37:00.891Z
-Stopped at: Milestone v1.0 Initial Release complete
+Last session: 2026-07-15T07:16:00Z
+Stopped at: LabRecipe 0.1.1 published on PyPI and GitHub
 Resume file: None

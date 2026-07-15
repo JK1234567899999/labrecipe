@@ -46,7 +46,12 @@ LabRecipe는 계측기에서 내보낸 CSV, TSV와 명시적으로 범위가 제
 
 ## Current State
 
-**v1.0 Initial Release 완료 (Python package 0.1.0):** 5개 단계, 18개 계획, 42개 작업과 41개 요구사항이 독립 검증 및 교차단계 감사를 통과했다. 로컬 core/Excel wheel smoke까지 완료했으며, 실제 GitHub-hosted 18-job 관찰과 PyPI 게시만 저장소 소유자 게이트로 남아 있다.
+**v1.0 Initial Release 공개 완료 (Python package 0.1.1):** 5개 단계, 18개 계획,
+42개 작업과 41개 요구사항이 독립 검증 및 교차단계 감사를 통과했다. GitHub-hosted
+quality 및 18-way 호환성 CI가 통과했으며, 보호된 OIDC 워크플로가 검증된 wheel과
+sdist를 [PyPI](https://pypi.org/project/labrecipe/0.1.1/)와
+[GitHub Release](https://github.com/JK1234567899999/labrecipe/releases/tag/v0.1.1)에
+공개했다. 두 배포 위치의 SHA-256은 일치하고 PyPI provenance bundle도 확인됐다.
 
 ## Next Milestone Goals
 
@@ -91,4 +96,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-14 after v1.0 milestone*
+*Last updated: 2026-07-15 after public 0.1.1 release*
