@@ -39,14 +39,14 @@ jobs:
           assert os.environ["RELEASE_TAG"] == f"v{version}"
           assert citation_version == version
           PY
-      - run: uv run --frozen --no-sync pytest -W error -q
+      - run: uv run --frozen --no-sync python -m pytest -W error -q
         env:
           MPLBACKEND: Agg
       - run: uv run --frozen --no-sync sphinx-build -E -W --keep-going -b html docs docs/_build/html
       - name: Build one source archive and one wheel
         run: uv run --frozen --no-sync python -m build --no-isolation
       - run: uv run --frozen --no-sync twine check dist/*
-      - run: uv run --frozen --no-sync pytest tests/test_distribution.py -q
+      - run: uv run --frozen --no-sync python -m pytest tests/test_distribution.py -q
       - name: Smoke exact wheel in core and Excel environments
         run: |
           uv run --frozen --no-sync python scripts/smoke_built_wheel.py --wheel dist/labrecipe-0.1.0-py3-none-any.whl --mode core
